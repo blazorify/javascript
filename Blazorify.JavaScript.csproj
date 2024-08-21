@@ -7,6 +7,16 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<!--
+		Suppress IDE1006: Naming Styles warning for all files in Blazorify.JavaScript.Abstraction
+		Justification: The naming convention in this namespace is intentionally different to match JavaScript interop conventions.
+		-->
+		<Compile Include="Blazorify.JavaScript\Abstraction\**\*.cs">
+			<NoWarn>IDE1006</NoWarn>
+		</Compile>
+	</ItemGroup>
+
+	<ItemGroup>
 	  <PackageReference Include="Microsoft.AspNetCore.Components" Version="8.0.8" />
 	</ItemGroup>
 
