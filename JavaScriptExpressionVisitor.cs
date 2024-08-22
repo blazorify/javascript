@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
 using Blazorify.JavaScript.Abstraction;
@@ -53,13 +54,41 @@ namespace Blazorify.JavaScript {
 			this.Visit(node.Object);
 			this.code.Append($".{node.Method.Name}(");
 
-			for (Int32 i = 0; i < node.Arguments.Count; i++) {
-				if (i > 0)
+			for (var i = 0; i < node.Arguments.Count; i++) {
+				if (i > 0) {
 					this.code.Append(", ");
-				this.Visit(node.Arguments[i]);
+				}
+
+				// Process each argument based on its type
+				var argument = node.Arguments[i];
+				var argumentType = argument.Type;
+
+				if (argument is NewArrayExpression newArrayExpression) {
+					// Handle array arguments
+					var elements = newArrayExpression.Expressions.Select(expr => this.GetJavascriptLiteral(expr));
+
+					this.code.Append(String.Join(", ", elements));
+				} else if (argumentType == typeof(String)) {
+					// Ensure that strings are enclosed in double quotes
+					if (argument is ConstantExpression constantArgument) {
+						this.code.Append($"\"{constantArgument.Value}\"");
+					} else {
+						// Handle other expressions that may result in a string
+						this.code.Append("\"");
+						this.Visit(argument);
+						this.code.Append("\"");
+					}
+				} else if (argumentType.IsPrimitive) {
+					// Handle primitive types like numbers and booleans
+					this.Visit(argument);
+				} else {
+					// For other types, fall back to default Visit behavior
+					this.Visit(argument);
+				}
 			}
 
 			this.code.Append(")");
+
 			return node;
 		}
 
@@ -75,6 +104,23 @@ namespace Blazorify.JavaScript {
 				ExpressionType.NotEqual => "!=",
 				_ => throw new NotSupportedException($"Operator {nodeType} is not supported")
 			};
+		}
+
+		private String GetJavascriptLiteral(Object value) {
+			if (value is String strValue) {
+				return $"\"{strValue}\"";
+			}
+
+			if (value is Boolean boolValue) {
+				return boolValue ? "true" : "false";
+			}
+
+			if (value is IConvertible) {
+				return Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture) ?? "null";
+			}
+
+			// Handle other cases as necessary
+			return value.ToString() ?? "null";
 		}
 	}
 }

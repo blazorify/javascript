@@ -13,24 +13,18 @@ dotnet add package Blazorify.JavaScript
 
 ## Usage
 ```CSharp
-JavaScriptMapper.Execute<Window>(window => window.location.href);
-```
-will translate to `window.location.href`, executed in browser's context 
-and will return `string` value of the window's current URL.
+// Get current location from JavaScript
+var currentUrl = await this.JSRuntime.InvokeAsync<Window>(window => window.location.href);
 
-```
-JavaScriptMapper.Execute<HTMLElement>(this.elementRef, element => element.classList.add("test"));
-```
-will translate to `document.getElementById('00000000-0000-0000-0000-000000000000').classList.add('test')`
-using `ElementReference`'s ID, will call the method in browser's context
-and will return `void`, same as `classList.add()` does in Javascript.
+// Get innerText value of an element passed as ElementReference
+var innerText = await this.JSRuntime.InvokeAsync<HTMLElement>(this.elementRef, element => element.innerText);
 
+// Get [data-value] attribute of an element passed as ElementReference
+var dataValue = await this.JSRuntime.InvokeAsync<Element>(this.elementRef, element => element.getAttribute("data-value"));
+
+// Adds "text-danger", "lead" and "mb-0" classes to an element passed as ElementReference
+await this.JSRuntime.InvokeAsync<HTMLElement>(this.elementRef, element => element.classList.add("text-danger", "lead", "mb-0"));
 ```
-JavaScriptMapper.Execute<Element, String>(elementRef, element => element.getAttribute("data-value"));
-```
-will translate to `document.getElementById('00000000-0000-0000-0000-000000000000').getAttribute('data-value')`
-using `ElementReference`'s ID, will call the method in browser's context
-and will return `string`, same as `element.getAttribute('data-value')` does in Javascript.
 
 ## Documentation
 
