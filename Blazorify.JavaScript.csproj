@@ -4,6 +4,17 @@
 		<TargetFramework>net8.0</TargetFramework>
 		<ImplicitUsings>disable</ImplicitUsings>
 		<Nullable>enable</Nullable>
+		<GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+		<Title>Blazorify JavaScript</Title>
+		<Version>1.0.0-alpha1</Version>
+		<Authors>lambidu</Authors>
+		<Description>A library designed to seamlessly integrate JavaScript functionality into your Blazor applications.</Description>
+		<PackageProjectUrl>https://github.com/blazorify/javascript</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/blazorify/javascript</RepositoryUrl>
+		<RepositoryType>git</RepositoryType>
+		<PackageTags>blazor; javascript;</PackageTags>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<PackageLicenseFile>LICENSE</PackageLicenseFile>
 	</PropertyGroup>
 
 	<ItemGroup>
