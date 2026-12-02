@@ -8,6 +8,7 @@
     <Description>Browser JavaScript written in C#, translated at build time.</Description>
     <PackageTags>blazor; javascript;</PackageTags>
     <PackageProjectUrl>https://github.com/blazorify/javascript</PackageProjectUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <RepositoryUrl>https://github.com/blazorify/javascript</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
@@ -18,6 +19,7 @@
 
   <ItemGroup>
     <None Include="../../LICENSE" Pack="true" PackagePath="/" />
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
 
   <!-- The generator ships inside this package as an analyzer, so installing it is all a consumer does. -->
