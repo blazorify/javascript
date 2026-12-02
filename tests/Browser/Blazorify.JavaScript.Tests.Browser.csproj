@@ -17,7 +17,19 @@
     </PackageReference>
   </ItemGroup>
 
-  <ItemGroup>
+  <!--
+    With -p:BlazorifyJavaScriptVersion=<v> the tests restore the package packed into artifacts/, so CI runs
+    them against the generator exactly as it ships. Without it they build against the sources.
+  -->
+  <PropertyGroup Condition="'$(BlazorifyJavaScriptVersion)' != ''">
+    <RestoreAdditionalProjectSources>$(MSBuildThisFileDirectory)../../artifacts</RestoreAdditionalProjectSources>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(BlazorifyJavaScriptVersion)' != ''">
+    <PackageReference Include="Blazorify.JavaScript" Version="$(BlazorifyJavaScriptVersion)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(BlazorifyJavaScriptVersion)' == ''">
     <ProjectReference Include="../../src/Blazorify.JavaScript/Blazorify.JavaScript.csproj" />
     <ProjectReference Include="../../src/Blazorify.JavaScript.Generator/Blazorify.JavaScript.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>

@@ -11,13 +11,19 @@
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <RepositoryUrl>https://github.com/blazorify/javascript</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <Version>1.0.0-alpha1</Version>
+    <Version>1.0.0</Version>
     <Authors>lambidu</Authors>
     <Company>Blazorify</Company>
   </PropertyGroup>
 
   <ItemGroup>
     <None Include="../../LICENSE" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+  <!-- The generator ships inside this package as an analyzer, so installing it is all a consumer does. -->
+  <ItemGroup>
+    <ProjectReference Include="../Blazorify.JavaScript.Generator/Blazorify.JavaScript.Generator.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    <None Include="../Blazorify.JavaScript.Generator/bin/$(Configuration)/netstandard2.0/Blazorify.JavaScript.Generator.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
   </ItemGroup>
 
 </Project>
