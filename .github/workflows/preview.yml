@@ -38,6 +38,10 @@ jobs:
       - name: Pack
         run: dotnet pack src/Blazorify.JavaScript/Blazorify.JavaScript.csproj --configuration Release --output ./artifacts /p:Version=${{ steps.version.outputs.version }}
 
+      # A sample app published against the package proves its build task serves each module through @Assets.
+      - name: Integration tests
+        run: dotnet test tests/Integration --configuration Release /p:BlazorifyJavaScriptVersion=${{ steps.version.outputs.version }}
+
       # The browser tests restore the package packed above, so they prove the generator exactly as it ships.
       - name: Build browser tests
         run: dotnet build tests/Browser --configuration Release /p:BlazorifyJavaScriptVersion=${{ steps.version.outputs.version }}

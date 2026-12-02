@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!--
+    Publishes App/ against the package packed into artifacts/, so what is proven is what nuget.org gets.
+    Pack first: dotnet pack src/Blazorify.JavaScript -o artifacts -p:Version=<v>,
+    then dotnet test tests/Integration -p:BlazorifyJavaScriptVersion=<v>.
+  -->
+  <Target Name="RequireBlazorifyJavaScriptVersion" BeforeTargets="Build" Condition="'$(BlazorifyJavaScriptVersion)' == ''">
+    <Error Text="Pass -p:BlazorifyJavaScriptVersion=&lt;version&gt; matching a package packed into artifacts/." />
+  </Target>
+
+  <ItemGroup>
+    <Compile Remove="App/**" />
+    <Content Remove="App/**" />
+    <None Remove="App/**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>BlazorifyJavaScriptVersion</_Parameter1>
+      <_Parameter2>$(BlazorifyJavaScriptVersion)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>AppProject</_Parameter1>
+      <_Parameter2>$(MSBuildThisFileDirectory)App/App.csproj</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.5.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+</Project>

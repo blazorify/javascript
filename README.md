@@ -29,7 +29,8 @@ public static partial class Page {
 }
 ```
 
-The build adds the module to the class as `Page.Script`:
+The build adds the module to the class as `Page.Script`, and serves it in your app at `Page.Path`
+(`blazorify/Page.js`) as a static web asset:
 
 ```js
 export function address() {
@@ -38,6 +39,13 @@ export function address() {
 export function greet(name) {
 	window.alert(name);
 }
+```
+
+Import it through `@Assets`, which gives the fingerprinted URL:
+
+```csharp
+var module = await this.js.InvokeAsync<IJSObjectReference>("import", $"./{this.Assets[Page.Path]}");
+await module.InvokeVoidAsync("greet", "Ada");
 ```
 
 Anything that cannot be translated, such as `Console.WriteLine(name)`, is error `BJS001` where it is written.

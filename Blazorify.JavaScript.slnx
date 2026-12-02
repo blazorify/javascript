@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/Blazorify.JavaScript/Blazorify.JavaScript.csproj" />
     <Project Path="src/Blazorify.JavaScript.Generator/Blazorify.JavaScript.Generator.csproj" />
+    <Project Path="src/Blazorify.JavaScript.Tasks/Blazorify.JavaScript.Tasks.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Browser/Blazorify.JavaScript.Tests.Browser.csproj" />

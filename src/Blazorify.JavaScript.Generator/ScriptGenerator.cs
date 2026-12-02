@@ -48,7 +48,9 @@ public sealed class ScriptGenerator : IIncrementalGenerator {
 					source.Append(line.Length == 0 ? "\n" : $"\t\t{line}\n");
 				}
 
-				source.Append($"\t\t{quotes};\n}}\n");
+				source.Append($"\t\t{quotes};\n\n");
+				source.Append("\t/// <summary>\n\t/// Where the build serves <see cref=\"Script\"/>; pass it to <c>@Assets</c> for the fingerprinted URL.\n\t/// </summary>\n");
+				source.Append($"\tpublic const global::System.String Path = \"blazorify/{type.Name}.js\";\n}}\n");
 
 				return new Translation(type.ToDisplayString(), source.ToString(), translator.Diagnostics);
 			}
