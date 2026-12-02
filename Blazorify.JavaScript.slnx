@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Blazorify.JavaScript/Blazorify.JavaScript.csproj" />
+    <Project Path="src/Blazorify.JavaScript.Generator/Blazorify.JavaScript.Generator.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Browser/Blazorify.JavaScript.Tests.Browser.csproj" />
+    <Project Path="tests/Unit/Blazorify.JavaScript.Tests.Unit.csproj" />
+  </Folder>
+</Solution>
