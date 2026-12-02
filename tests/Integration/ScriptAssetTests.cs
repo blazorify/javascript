@@ -20,7 +20,7 @@ public sealed class ScriptAssetTests : IClassFixture<AppFixture> {
 	/// </summary>
 	[Fact]
 	public async Task Assets_ResolvesFingerprintedUrl() {
-		Assert.Matches(@"^blazorify/Greeter\.[a-z0-9]+\.js$", await this.ScriptUrl());
+		Assert.Matches(@"^_blazorify/javascript/Blazorify\.JavaScript\.Tests\.Integration\.App\.Greeter\.[a-z0-9]+\.js$", await this.ScriptUrl("script"));
 	}
 
 	/// <summary>
@@ -28,7 +28,7 @@ public sealed class ScriptAssetTests : IClassFixture<AppFixture> {
 	/// </summary>
 	[Fact]
 	public async Task ScriptUrl_ServesModuleImmutable() {
-		var response = await this.app.Client.GetAsync(await this.ScriptUrl());
+		var response = await this.app.Client.GetAsync(await this.ScriptUrl("script"));
 
 		response.EnsureSuccessStatusCode();
 		Assert.Equal("text/javascript", response.Content.Headers.ContentType?.MediaType);
@@ -36,9 +36,21 @@ public sealed class ScriptAssetTests : IClassFixture<AppFixture> {
 		Assert.Equal("export function address() {\n\treturn window.location.href;\n}\n", await response.Content.ReadAsStringAsync());
 	}
 
-	private async Task<String> ScriptUrl() {
+	/// <summary>
+	/// Two classes named <c>Greeter</c> in different namespaces each serve their own module: a path built from the
+	/// class name alone would give both one file, and one page would run the other's script.
+	/// </summary>
+	[Fact]
+	public async Task SameName_ServesEachModule() {
+		var other = await this.app.Client.GetStringAsync(await this.ScriptUrl("other"));
+
+		Assert.NotEqual(await this.ScriptUrl("script"), await this.ScriptUrl("other"));
+		Assert.Equal("export function width() {\n\treturn window.innerWidth;\n}\n", other);
+	}
+
+	private async Task<String> ScriptUrl(String id) {
 		var page = await this.app.Client.GetStringAsync("/");
 
-		return Regex.Match(page, "<p id=\"script\">([^<]*)</p>").Groups[1].Value;
+		return Regex.Match(page, $"<p id=\"{id}\">([^<]*)</p>").Groups[1].Value;
 	}
 }

@@ -30,7 +30,7 @@ public static partial class Page {
 ```
 
 The build adds the module to the class as `Page.Script`, and serves it in your app at `Page.Path`
-(`blazorify/Page.js`) as a static web asset:
+(`_blazorify/javascript/{namespace}.Page.js`) as a static web asset:
 
 ```js
 export function address() {

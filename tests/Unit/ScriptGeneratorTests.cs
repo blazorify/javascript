@@ -57,7 +57,7 @@ public sealed class ScriptGeneratorTests {
 
 		var path = compilation.GetTypeByMetadataName("Page")!.GetMembers("Path").OfType<IFieldSymbol>().SingleOrDefault();
 
-		Assert.Equal("blazorify/Page.js", path?.ConstantValue);
+		Assert.Equal("_blazorify/javascript/Page.js", path?.ConstantValue);
 	}
 
 	/// <summary>
