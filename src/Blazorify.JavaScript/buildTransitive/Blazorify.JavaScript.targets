@@ -1,0 +1,53 @@
+<Project>
+
+	<UsingTask TaskName="Blazorify.JavaScript.Tasks.WriteScripts" AssemblyFile="$(MSBuildThisFileDirectory)../tasks/netstandard2.0/Blazorify.JavaScript.Tasks.dll" />
+
+	<!--
+		The modules come from the compiled assembly, so they exist only after CoreCompile. They are written under
+		obj/ and registered directly as static web assets: wwwroot is globbed when the project is evaluated,
+		before any target runs, so a file written there by the build is never in the manifest @Assets reads.
+	-->
+	<PropertyGroup>
+		<GenerateComputedBuildStaticWebAssetsDependsOn>
+			$(GenerateComputedBuildStaticWebAssetsDependsOn);
+			BlazorifyJavaScriptResolveStaticWebAssets;
+		</GenerateComputedBuildStaticWebAssetsDependsOn>
+	</PropertyGroup>
+
+	<Target Name="BlazorifyJavaScriptResolveStaticWebAssets" DependsOnTargets="CoreCompile">
+		<PropertyGroup>
+			<BlazorifyJavaScriptOutputPath>$(MSBuildProjectDirectory)/$(IntermediateOutputPath)blazorify-javascript/</BlazorifyJavaScriptOutputPath>
+		</PropertyGroup>
+
+		<WriteScripts Assembly="@(IntermediateAssembly->'%(FullPath)')" OutputDirectory="$(BlazorifyJavaScriptOutputPath)">
+			<Output TaskParameter="Scripts" ItemName="BlazorifyJavaScriptAssetCandidate" />
+		</WriteScripts>
+
+		<DefineStaticWebAssets CandidateAssets="@(BlazorifyJavaScriptAssetCandidate)"
+		                       SourceType="Computed"
+		                       SourceId="$(PackageId)"
+		                       ContentRoot="$(BlazorifyJavaScriptOutputPath)"
+		                       BasePath="$(StaticWebAssetBasePath)"
+		                       AssetKind="All"
+		                       AssetMode="CurrentProject"
+		                       AssetRole="Primary"
+		                       FingerprintCandidates="$(StaticWebAssetsFingerprintContent)"
+		                       FingerprintPatterns="@(StaticWebAssetFingerprintPattern)"
+		                       CopyToOutputDirectory="Never"
+		                       CopyToPublishDirectory="PreserveNewest">
+			<Output TaskParameter="Assets" ItemName="BlazorifyJavaScriptStaticWebAsset" />
+		</DefineStaticWebAssets>
+
+		<DefineStaticWebAssetEndpoints CandidateAssets="@(BlazorifyJavaScriptStaticWebAsset)"
+		                               ExistingEndpoints="@(StaticWebAssetEndpoint)"
+		                               ContentTypeMappings="@(StaticWebAssetContentTypeMapping)">
+			<Output TaskParameter="Endpoints" ItemName="BlazorifyJavaScriptStaticWebAssetEndpoint" />
+		</DefineStaticWebAssetEndpoints>
+
+		<ItemGroup>
+			<StaticWebAsset Include="@(BlazorifyJavaScriptStaticWebAsset)" />
+			<StaticWebAssetEndpoint Include="@(BlazorifyJavaScriptStaticWebAssetEndpoint)" />
+		</ItemGroup>
+	</Target>
+
+</Project>

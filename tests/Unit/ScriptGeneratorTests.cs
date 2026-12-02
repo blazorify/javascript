@@ -48,6 +48,19 @@ public sealed class ScriptGeneratorTests {
 	}
 
 	/// <summary>
+	/// The class also gets the path its module is served at, which a page passes to <c>@Assets</c> to get the
+	/// fingerprinted URL. The build writes the module to exactly this path.
+	/// </summary>
+	[Fact]
+	public void Generate_Class_EmitsAssetPath() {
+		var (compilation, _) = Generate("public static String Address() { return Window.Location.Href; }");
+
+		var path = compilation.GetTypeByMetadataName("Page")!.GetMembers("Path").OfType<IFieldSymbol>().SingleOrDefault();
+
+		Assert.Equal("_blazorify/javascript/Page.js", path?.ConstantValue);
+	}
+
+	/// <summary>
 	/// A call into the BCL has no JavaScript equivalent, so it is refused with BJS001 on the call itself, and no
 	/// script is emitted: a half-translated module would fail in the browser instead of at build time.
 	/// </summary>

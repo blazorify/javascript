@@ -1,0 +1,94 @@
+name: release
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build-and-test:
+    name: Build and Test
+    runs-on: ubuntu-latest
+
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Read version
+        id: version
+        run: echo "version=$(grep -oPm1 '(?<=<Version>)[^<]+' src/Blazorify.JavaScript/Blazorify.JavaScript.csproj)" >> "$GITHUB_OUTPUT"
+
+      - name: Unit tests
+        run: dotnet test tests/Unit --configuration Release
+
+      - name: Pack
+        run: dotnet pack src/Blazorify.JavaScript/Blazorify.JavaScript.csproj --configuration Release --output ./artifacts
+
+      # A sample app published against the package proves its build task serves each module through @Assets.
+      - name: Integration tests
+        run: dotnet test tests/Integration --configuration Release /p:BlazorifyJavaScriptVersion=${{ steps.version.outputs.version }}
+
+      # The browser tests restore the package packed above, so they prove the generator exactly as it ships.
+      - name: Build browser tests
+        run: dotnet build tests/Browser --configuration Release /p:BlazorifyJavaScriptVersion=${{ steps.version.outputs.version }}
+
+      - name: Install Playwright browsers
+        run: pwsh tests/Browser/bin/Release/net10.0/playwright.ps1 install --with-deps chromium firefox webkit
+
+      - name: Browser tests
+        run: dotnet test tests/Browser --no-build --configuration Release /p:BlazorifyJavaScriptVersion=${{ steps.version.outputs.version }}
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: ./artifacts/*.nupkg
+
+  publish-release:
+    name: Publish Release to NuGet
+    needs: build-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    # Naming any permission drops the rest to none, so contents is restated for
+    # checkout - at write level, since the job tags the release.
+    permissions:
+      contents: write
+      id-token: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download tested package
+        uses: actions/download-artifact@v4
+        with:
+          name: package
+          path: ./artifacts
+
+      # The key is valid for an hour and single-use, so it is requested right before the push.
+      - name: NuGet Login
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Publish to NuGet
+        run: dotnet nuget push ./artifacts/*.nupkg --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json
+
+      # Only once the push succeeded, so a failed publish leaves the number free.
+      - name: Tag release
+        run: |
+          git tag "v${{ needs.build-and-test.outputs.version }}"
+          git push origin "v${{ needs.build-and-test.outputs.version }}"

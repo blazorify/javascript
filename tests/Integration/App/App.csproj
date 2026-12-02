@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    A consumer of the packed package, published by the integration tests. It is not in the solution: it
+    needs -p:BlazorifyJavaScriptVersion=<v> matching a package in artifacts/, and the build task it proves
+    only exists inside that package.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Blazorify.JavaScript.Tests.Integration.App</RootNamespace>
+    <RestoreAdditionalProjectSources>$(MSBuildThisFileDirectory)../../../artifacts</RestoreAdditionalProjectSources>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Blazorify.JavaScript" Version="$(BlazorifyJavaScriptVersion)" />
+  </ItemGroup>
+
+</Project>
