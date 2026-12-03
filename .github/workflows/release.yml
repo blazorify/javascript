@@ -50,15 +50,26 @@ jobs:
           ref: main
           path: .ports/charts
 
+      - name: Check out Webvisor
+        uses: actions/checkout@v4
+        with:
+          repository: blazorify/webvisor
+          ref: main
+          path: .ports/webvisor
+
       # The browser tests restore the package packed above, so they prove the generator exactly as it ships.
       - name: Build browser tests
-        run: dotnet build tests/Browser --configuration Release /p:BlazorifyJavaScriptVersion=${{ steps.version.outputs.version }} /p:ChartsRepository=${{ github.workspace }}/.ports/charts
+        run: dotnet build tests/Browser --configuration Release /p:BlazorifyJavaScriptVersion=${{ steps.version.outputs.version }} /p:ChartsRepository=${{ github.workspace }}/.ports/charts /p:WebvisorRepository=${{ github.workspace }}/.ports/webvisor
 
       - name: Install Playwright browsers
         run: pwsh tests/Browser/bin/Release/net10.0/playwright.ps1 install --with-deps chromium firefox webkit
 
       - name: Browser tests
-        run: dotnet test tests/Browser --no-build --configuration Release /p:BlazorifyJavaScriptVersion=${{ steps.version.outputs.version }} /p:ChartsRepository=${{ github.workspace }}/.ports/charts
+        run: dotnet test tests/Browser --no-build --configuration Release /p:BlazorifyJavaScriptVersion=${{ steps.version.outputs.version }} /p:ChartsRepository=${{ github.workspace }}/.ports/charts /p:WebvisorRepository=${{ github.workspace }}/.ports/webvisor
+
+      # Webvisor's own player tests, run against the port.
+      - name: Webvisor suite
+        run: dotnet test tests/Webvisor --configuration Release /p:BlazorifyJavaScriptVersion=${{ steps.version.outputs.version }} /p:WebvisorRepository=${{ github.workspace }}/.ports/webvisor
 
       - name: Upload package
         uses: actions/upload-artifact@v4

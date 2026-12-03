@@ -29,4 +29,41 @@ public static class Globals {
 			throw new NotSupportedException(Globals.BrowserOnly);
 		}
 	}
+
+	/// <summary>
+	/// The page's clock, as <c>performance</c>.
+	/// </summary>
+	public static Performance performance {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
+	/// Calls <paramref name="handler"/> once after <paramref name="timeout"/> milliseconds, as <c>setTimeout()</c>.
+	/// </summary>
+	public static Int32 setTimeout(Action handler, Int32 timeout) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// Cancels a call set with <see cref="setTimeout"/>, as <c>clearTimeout()</c>.
+	/// </summary>
+	public static void clearTimeout(Int32 id) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// Calls <paramref name="callback"/> before the next repaint, with its time, as <c>requestAnimationFrame()</c>.
+	/// </summary>
+	public static Int32 requestAnimationFrame(Action<Double> callback) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// Cancels a call set with <see cref="requestAnimationFrame"/>, as <c>cancelAnimationFrame()</c>.
+	/// </summary>
+	public static void cancelAnimationFrame(Int32 handle) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
 }

@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Webvisor's own PlayerTests.cs, compiled here unchanged, runs against the port. It reads Webvisor internals, which
+    Webvisor opens only to an assembly of this name.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>Blazorify.Webvisor.Tests.Browser</AssemblyName>
+    <RootNamespace>Blazorify.Webvisor.Tests.Browser</RootNamespace>
+    <WebvisorRepository Condition="'$(WebvisorRepository)' == ''">$(MSBuildThisFileDirectory)../../../Webvisor</WebvisorRepository>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Blazorify.Webvisor" Version="0.0.1-preview.261203065031" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.5.1" />
+    <PackageReference Include="Microsoft.Playwright" Version="1.65.2" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="$(WebvisorRepository)/tests/Browser/PlayerTests.cs" Link="Suite/PlayerTests.cs" />
+    <Compile Include="../Browser/Webvisor/PlayerScript.cs" Link="PlayerScript.cs" />
+  </ItemGroup>
+
+  <PropertyGroup Condition="'$(BlazorifyJavaScriptVersion)' != ''">
+    <RestoreAdditionalProjectSources>$(MSBuildThisFileDirectory)../../artifacts</RestoreAdditionalProjectSources>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(BlazorifyJavaScriptVersion)' != ''">
+    <PackageReference Include="Blazorify.JavaScript" Version="$(BlazorifyJavaScriptVersion)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(BlazorifyJavaScriptVersion)' == ''">
+    <ProjectReference Include="../../src/Blazorify.JavaScript/Blazorify.JavaScript.csproj" />
+    <ProjectReference Include="../../src/Blazorify.JavaScript.Generator/Blazorify.JavaScript.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

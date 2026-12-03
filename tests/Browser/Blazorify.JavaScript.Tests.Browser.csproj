@@ -23,12 +23,17 @@
   -->
   <PropertyGroup>
     <ChartsRepository Condition="'$(ChartsRepository)' == ''">$(MSBuildThisFileDirectory)../../../Charts</ChartsRepository>
+    <WebvisorRepository Condition="'$(WebvisorRepository)' == ''">$(MSBuildThisFileDirectory)../../../Webvisor</WebvisorRepository>
   </PropertyGroup>
 
   <ItemGroup>
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
       <_Parameter1>ChartsRepository</_Parameter1>
       <_Parameter2>$([System.IO.Path]::GetFullPath('$(ChartsRepository)'))</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>WebvisorRepository</_Parameter1>
+      <_Parameter2>$([System.IO.Path]::GetFullPath('$(WebvisorRepository)'))</_Parameter2>
     </AssemblyAttribute>
   </ItemGroup>
 
