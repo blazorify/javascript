@@ -1,5 +1,6 @@
 using System;
 using Blazorify.JavaScript;
+using static Blazorify.JavaScript.Globals;
 
 namespace Blazorify.JavaScript.Tests.Browser;
 
@@ -9,15 +10,15 @@ namespace Blazorify.JavaScript.Tests.Browser;
 [JavaScript]
 public static partial class WindowScript {
 
-	public static String Address() {
-		return Window.Location.Href;
+	public static String address() {
+		return window.location.href;
 	}
 
-	public static Int32 Width() {
-		return Window.InnerWidth;
+	public static Int32 width() {
+		return window.innerWidth;
 	}
 
-	public static void Greet(String name) {
-		Window.Alert(name);
+	public static void greet(String name) {
+		window.alert(name);
 	}
 }

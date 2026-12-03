@@ -16,7 +16,7 @@ public sealed class WindowBrowserTests : IClassFixture<BrowserFixture> {
 	}
 
 	/// <summary>
-	/// <c>Window.Location.Href</c> returns the address of the page the script runs in.
+	/// <c>window.location.href</c> returns the address of the page the script runs in.
 	/// </summary>
 	[Theory]
 	[InlineData("chromium")]
@@ -29,7 +29,7 @@ public sealed class WindowBrowserTests : IClassFixture<BrowserFixture> {
 	}
 
 	/// <summary>
-	/// <c>Window.InnerWidth</c> returns the viewport's width.
+	/// <c>window.innerWidth</c> returns the viewport's width.
 	/// </summary>
 	[Theory]
 	[InlineData("chromium")]
@@ -42,7 +42,7 @@ public sealed class WindowBrowserTests : IClassFixture<BrowserFixture> {
 	}
 
 	/// <summary>
-	/// <c>Window.Alert(name)</c> opens the browser's alert with the argument passed from the caller.
+	/// <c>window.alert(name)</c> opens the browser's alert with the argument passed from the caller.
 	/// </summary>
 	[Theory]
 	[InlineData("chromium")]

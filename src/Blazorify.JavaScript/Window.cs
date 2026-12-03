@@ -3,29 +3,28 @@ using System;
 namespace Blazorify.JavaScript;
 
 /// <summary>
-/// The browser's <c>window</c>: the global object of the page a translated script runs in.
+/// The browser's <c>Window</c>: the global object of a page, reached as <see cref="Globals.window"/>.
 /// </summary>
-/// <remarks>
-/// Its members exist to be translated; called from .NET they throw <see cref="NotSupportedException"/>.
-/// </remarks>
-public static class Window {
-	internal const String BrowserOnly = "Runs only in the browser, translated by a [JavaScript] class.";
+public sealed class Window {
+
+	private Window() {
+	}
 
 	/// <summary>
 	/// The page's address, as <c>window.location</c>.
 	/// </summary>
-	public static Location Location {
+	public Location location {
 		get {
-			throw new NotSupportedException(Window.BrowserOnly);
+			throw new NotSupportedException(Globals.BrowserOnly);
 		}
 	}
 
 	/// <summary>
 	/// The width of the viewport in CSS pixels, as <c>window.innerWidth</c>.
 	/// </summary>
-	public static Int32 InnerWidth {
+	public Int32 innerWidth {
 		get {
-			throw new NotSupportedException(Window.BrowserOnly);
+			throw new NotSupportedException(Globals.BrowserOnly);
 		}
 	}
 
@@ -35,7 +34,7 @@ public static class Window {
 	/// <param name="message">
 	/// The text the alert shows.
 	/// </param>
-	public static void Alert(String message) {
-		throw new NotSupportedException(Window.BrowserOnly);
+	public void alert(String message) {
+		throw new NotSupportedException(Globals.BrowserOnly);
 	}
 }

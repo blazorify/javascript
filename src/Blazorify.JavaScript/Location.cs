@@ -13,9 +13,9 @@ public sealed class Location {
 	/// <summary>
 	/// The whole address, as <c>location.href</c>.
 	/// </summary>
-	public String Href {
+	public String href {
 		get {
-			throw new NotSupportedException(Window.BrowserOnly);
+			throw new NotSupportedException(Globals.BrowserOnly);
 		}
 	}
 }
