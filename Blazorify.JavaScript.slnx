@@ -7,5 +7,6 @@
   <Folder Name="/tests/">
     <Project Path="tests/Browser/Blazorify.JavaScript.Tests.Browser.csproj" />
     <Project Path="tests/Unit/Blazorify.JavaScript.Tests.Unit.csproj" />
+    <Project Path="tests/Webvisor/Blazorify.JavaScript.Tests.Webvisor.csproj" />
   </Folder>
 </Solution>

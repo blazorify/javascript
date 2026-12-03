@@ -5,7 +5,7 @@ namespace Blazorify.JavaScript;
 /// <summary>
 /// The browser's <c>Window</c>: the global object of a page, reached as <see cref="Globals.window"/>.
 /// </summary>
-public sealed class Window {
+public sealed class Window : EventTarget {
 
 	private Window() {
 	}
@@ -45,6 +45,13 @@ public sealed class Window {
 	/// The media query, such as <c>(prefers-reduced-motion: reduce)</c>.
 	/// </param>
 	public MediaQueryList matchMedia(String query) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// Scrolls the page to a position, as <c>window.scrollTo()</c>.
+	/// </summary>
+	public void scrollTo(Double x, Double y) {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}
 }
