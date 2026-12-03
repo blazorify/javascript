@@ -13,12 +13,21 @@ namespace Blazorify.Webvisor.Tests.Browser;
 
 /// <summary>
 /// Stands in for Webvisor's own host of this name: plain test pages, and <see cref="PlayerScript"/> served where
-/// Webvisor serves <c>player.js</c>, so Webvisor's player tests drive the port.
+/// Webvisor serves <c>player.js</c>, so Webvisor's player tests drive the port. This one runs Chromium; its subclasses
+/// run the other engines.
 /// </summary>
-public sealed class BrowserHost : IAsyncLifetime {
+public class BrowserHost : IAsyncLifetime {
+	private readonly String engine;
 	private readonly Dictionary<String, String> pages = [];
 	private WebApplication app = null!;
 	private IPlaywright playwright = null!;
+
+	public BrowserHost() : this("chromium") {
+	}
+
+	protected BrowserHost(String engine) {
+		this.engine = engine;
+	}
 
 	public IBrowser Browser { get; private set; } = null!;
 
@@ -33,7 +42,7 @@ public sealed class BrowserHost : IAsyncLifetime {
 	}
 
 	public async Task InitializeAsync() {
-		var exit = Microsoft.Playwright.Program.Main(["install", "chromium"]);
+		var exit = Microsoft.Playwright.Program.Main(["install", this.engine]);
 
 		if (exit != 0) {
 			throw new InvalidOperationException($"Installing the Playwright browser failed with exit code {exit}.");
@@ -54,7 +63,7 @@ public sealed class BrowserHost : IAsyncLifetime {
 
 		this.Address = this.app.Services.GetRequiredService<IServer>().Features.GetRequiredFeature<IServerAddressesFeature>().Addresses.First();
 		this.playwright = await Playwright.CreateAsync();
-		this.Browser = await this.playwright.Chromium.LaunchAsync();
+		this.Browser = await this.playwright[this.engine].LaunchAsync();
 	}
 
 	public async Task DisposeAsync() {

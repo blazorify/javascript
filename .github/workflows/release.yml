@@ -43,18 +43,19 @@ jobs:
         run: dotnet test tests/Integration --configuration Release /p:BlazorifyJavaScriptVersion=${{ steps.version.outputs.version }}
 
       # Each port is compared with the script it replaces, and run under that library's own browser suite.
+      # dev, not main: a library's browser suite reaches its main only with its next release.
       - name: Check out Charts
         uses: actions/checkout@v4
         with:
           repository: blazorify/charts
-          ref: main
+          ref: dev
           path: .ports/charts
 
       - name: Check out Webvisor
         uses: actions/checkout@v4
         with:
           repository: blazorify/webvisor
-          ref: main
+          ref: dev
           path: .ports/webvisor
 
       # The browser tests restore the package packed above, so they prove the generator exactly as it ships.
