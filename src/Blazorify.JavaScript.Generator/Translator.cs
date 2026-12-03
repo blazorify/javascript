@@ -49,7 +49,7 @@ internal sealed class Translator {
 				return parameter.Identifier.Text;
 			}));
 
-			script.Append($"export function {Camel(method.Identifier.Text)}({parameters}) {{\n");
+			script.Append($"export function {method.Identifier.Text}({parameters}) {{\n");
 
 			foreach (var statement in method.Body.Statements) {
 				var line = statement switch {
@@ -93,12 +93,13 @@ internal sealed class Translator {
 				return Convert.ToString(literal.Token.Value, System.Globalization.CultureInfo.InvariantCulture);
 			case IdentifierNameSyntax when symbol is IParameterSymbol parameter:
 				return parameter.Name;
-			case IdentifierNameSyntax when symbol is INamedTypeSymbol type && IsBrowser(type):
-				return Camel(type.Name);
+			case IdentifierNameSyntax or MemberAccessExpressionSyntax when symbol is IPropertySymbol { IsStatic: true } && IsBrowser(symbol.ContainingType):
+				// A member of Globals is a global in JavaScript, written bare whether or not C# qualified it.
+				return symbol.Name;
 			case IdentifierNameSyntax when symbol is IMethodSymbol { IsStatic: true } method && method.ContainingType.Equals(this.model.GetEnclosingSymbol(expression.SpanStart)?.ContainingType, SymbolEqualityComparer.Default):
-				return Camel(method.Name);
+				return method.Name;
 			case MemberAccessExpressionSyntax access when symbol is IPropertySymbol or IMethodSymbol && IsBrowser(symbol.ContainingType):
-				return $"{this.Expression(access.Expression)}.{Camel(symbol.Name)}";
+				return $"{this.Expression(access.Expression)}.{symbol.Name}";
 			case InvocationExpressionSyntax invocation when symbol is IMethodSymbol method && (IsBrowser(method.ContainingType) || invocation.Expression is IdentifierNameSyntax):
 				var arguments = invocation.ArgumentList.Arguments.Select(argument => {
 					return this.Expression(argument.Expression);
@@ -117,13 +118,9 @@ internal sealed class Translator {
 	}
 
 	/// <summary>
-	/// Only this library's browser types translate, under their WebIDL names; the BCL never does.
+	/// Only this library's browser types translate, under their JavaScript names; the BCL never does.
 	/// </summary>
 	private static Boolean IsBrowser(INamedTypeSymbol? type) {
 		return type?.ContainingAssembly?.Name == "Blazorify.JavaScript";
-	}
-
-	private static String Camel(String name) {
-		return Char.ToLowerInvariant(name[0]) + name.Substring(1);
 	}
 }

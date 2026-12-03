@@ -15,16 +15,17 @@ dotnet add package Blazorify.JavaScript --prerelease
 
 ```csharp
 using Blazorify.JavaScript;
+using static Blazorify.JavaScript.Globals;
 
 [JavaScript]
 public static partial class Page {
 
-	public static String Address() {
-		return Window.Location.Href;
+	public static String address() {
+		return window.location.href;
 	}
 
-	public static void Greet(String name) {
-		Window.Alert(name);
+	public static void greet(String name) {
+		window.alert(name);
 	}
 }
 ```
@@ -50,7 +51,10 @@ await module.InvokeVoidAsync("greet", "Ada");
 
 Anything that cannot be translated, such as `Console.WriteLine(name)`, is error `BJS001` where it is written.
 
-Translated today: `Window.Location.Href`, `Window.InnerWidth`, `Window.Alert`, method parameters, string and
+Names are JavaScript's, spelled exactly, so JavaScript pasted into a marked class keeps its names.
+`using static Blazorify.JavaScript.Globals;` brings `window` into scope.
+
+Translated today: `window.location.href`, `window.innerWidth`, `window.alert`, method parameters, string and
 number literals, and calls to the class's other methods.
 
 ## Prerequisites

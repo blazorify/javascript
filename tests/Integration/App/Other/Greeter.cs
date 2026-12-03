@@ -1,5 +1,6 @@
 using System;
 using Blazorify.JavaScript;
+using static Blazorify.JavaScript.Globals;
 
 namespace Blazorify.JavaScript.Tests.Integration.App.Other;
 
@@ -9,7 +10,7 @@ namespace Blazorify.JavaScript.Tests.Integration.App.Other;
 [JavaScript]
 public static partial class Greeter {
 
-	public static Int32 Width() {
-		return Window.InnerWidth;
+	public static Int32 width() {
+		return window.innerWidth;
 	}
 }

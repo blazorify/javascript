@@ -13,29 +13,37 @@ namespace Blazorify.JavaScript.Tests.Unit;
 public sealed class ScriptGeneratorTests {
 
 	/// <summary>
-	/// Each method becomes an exported function, and each <c>Window</c> member the browser's own name for it:
-	/// the trial's first case, <c>Window.Location.Href</c>, has to come out as <c>window.location.href</c>.
+	/// Each method becomes an exported function, and every name is written as JavaScript spells it, so JavaScript
+	/// pasted into a marked class keeps its meaning: <c>window.location.href</c> comes out as itself.
 	/// </summary>
 	[Theory]
 	[InlineData(
-		"public static String Address() { return Window.Location.Href; }",
+		"public static String address() { return window.location.href; }",
 		"export function address() {\n\treturn window.location.href;\n}\n"
 	)]
 	[InlineData(
-		"public static Int32 Width() { return Window.InnerWidth; }",
+		"public static Int32 width() { return window.innerWidth; }",
 		"export function width() {\n\treturn window.innerWidth;\n}\n"
 	)]
 	[InlineData(
-		"public static void Greet(String name) { Window.Alert(name); }",
+		"public static void greet(String name) { window.alert(name); }",
 		"export function greet(name) {\n\twindow.alert(name);\n}\n"
 	)]
 	[InlineData(
-		"public static void Warn() { Window.Alert(\"it's a \\\\ and a\\nline\"); }",
+		"public static void warn() { window.alert(\"it's a \\\\ and a\\nline\"); }",
 		"export function warn() {\n\twindow.alert('it\\'s a \\\\ and a\\nline');\n}\n"
 	)]
 	[InlineData(
-		"public static String Address() { return Window.Location.Href; } public static void Show() { Window.Alert(Address()); }",
+		"public static String address() { return window.location.href; } public static void show() { window.alert(address()); }",
 		"export function address() {\n\treturn window.location.href;\n}\nexport function show() {\n\twindow.alert(address());\n}\n"
+	)]
+	[InlineData(
+		"public static String Address() { return window.location.href; }",
+		"export function Address() {\n\treturn window.location.href;\n}\n"
+	)]
+	[InlineData(
+		"public static void greet(String name) { Globals.window.alert(name); }",
+		"export function greet(name) {\n\twindow.alert(name);\n}\n"
 	)]
 	public void Generate_EmitsExactJavaScript(String members, String expected) {
 		var (compilation, diagnostics) = Generate(members);
@@ -53,7 +61,7 @@ public sealed class ScriptGeneratorTests {
 	/// </summary>
 	[Fact]
 	public void Generate_Class_EmitsAssetPath() {
-		var (compilation, _) = Generate("public static String Address() { return Window.Location.Href; }");
+		var (compilation, _) = Generate("public static String address() { return window.location.href; }");
 
 		var path = compilation.GetTypeByMetadataName("Page")!.GetMembers("Path").OfType<IFieldSymbol>().SingleOrDefault();
 
@@ -82,7 +90,7 @@ public sealed class ScriptGeneratorTests {
 	/// </summary>
 	[Fact]
 	public void Generate_InstanceMethod_ReportsBJS001() {
-		var (_, diagnostics) = Generate("public String Address() { return Window.Location.Href; }");
+		var (_, diagnostics) = Generate("public String address() { return window.location.href; }");
 
 		Assert.Equal("BJS001", Assert.Single(diagnostics).Id);
 	}
@@ -91,6 +99,7 @@ public sealed class ScriptGeneratorTests {
 		var source = $$"""
 			using System;
 			using Blazorify.JavaScript;
+			using static Blazorify.JavaScript.Globals;
 
 			[JavaScript]
 			public static partial class Page {
