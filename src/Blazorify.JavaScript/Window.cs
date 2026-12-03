@@ -37,4 +37,14 @@ public sealed class Window {
 	public void alert(String message) {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}
+
+	/// <summary>
+	/// The state of a media query, kept up to date, as <c>window.matchMedia()</c>.
+	/// </summary>
+	/// <param name="query">
+	/// The media query, such as <c>(prefers-reduced-motion: reduce)</c>.
+	/// </param>
+	public MediaQueryList matchMedia(String query) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
 }

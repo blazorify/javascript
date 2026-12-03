@@ -20,4 +20,13 @@ public static class Globals {
 			throw new NotSupportedException(Globals.BrowserOnly);
 		}
 	}
+
+	/// <summary>
+	/// The page's document, as <c>document</c>.
+	/// </summary>
+	public static Document document {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
 }
