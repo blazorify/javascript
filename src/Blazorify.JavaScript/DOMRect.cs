@@ -27,4 +27,31 @@ public sealed class DOMRect {
 			throw new NotSupportedException(Globals.BrowserOnly);
 		}
 	}
+
+	/// <summary>
+	/// As <c>rect.top</c>.
+	/// </summary>
+	public Double top {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
+	/// As <c>rect.right</c>.
+	/// </summary>
+	public Double right {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
+	/// As <c>rect.bottom</c>.
+	/// </summary>
+	public Double bottom {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
 }

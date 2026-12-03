@@ -54,4 +54,13 @@ public sealed class Window : EventTarget {
 	public void scrollTo(Double x, Double y) {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}
+
+	/// <summary>
+	/// The height of the viewport in CSS pixels, as <c>window.innerHeight</c>.
+	/// </summary>
+	public Int32 innerHeight {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
 }

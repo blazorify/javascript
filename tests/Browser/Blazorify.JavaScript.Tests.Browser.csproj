@@ -24,6 +24,7 @@
   <PropertyGroup>
     <ChartsRepository Condition="'$(ChartsRepository)' == ''">$(MSBuildThisFileDirectory)../../../Charts</ChartsRepository>
     <WebvisorRepository Condition="'$(WebvisorRepository)' == ''">$(MSBuildThisFileDirectory)../../../Webvisor</WebvisorRepository>
+    <MotionRepository Condition="'$(MotionRepository)' == ''">$(MSBuildThisFileDirectory)../../../Motion</MotionRepository>
   </PropertyGroup>
 
   <ItemGroup>
@@ -35,11 +36,16 @@
       <_Parameter1>WebvisorRepository</_Parameter1>
       <_Parameter2>$([System.IO.Path]::GetFullPath('$(WebvisorRepository)'))</_Parameter2>
     </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>MotionRepository</_Parameter1>
+      <_Parameter2>$([System.IO.Path]::GetFullPath('$(MotionRepository)'))</_Parameter2>
+    </AssemblyAttribute>
   </ItemGroup>
 
-  <!-- Charts' own browser suite, compiled here unchanged, runs against the port through Charts/Suite/HostFixture.cs. -->
+  <!-- Charts' and Motion's own browser suites, compiled here unchanged, run against the ports through each Suite/HostFixture.cs. -->
   <ItemGroup>
     <Compile Include="$(ChartsRepository)/tests/Browser/ChartBrowserTests.cs" Link="Charts/Suite/ChartBrowserTests.cs" />
+    <Compile Include="$(MotionRepository)/tests/Browser/AnimateBrowserTests.cs" Link="Motion/Suite/AnimateBrowserTests.cs" />
   </ItemGroup>
 
   <!--

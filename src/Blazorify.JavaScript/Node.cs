@@ -65,4 +65,27 @@ public class Node : EventTarget {
 	public void remove() {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}
+
+	/// <summary>
+	/// The <see cref="nodeType"/> of an element, as <c>Node.ELEMENT_NODE</c>.
+	/// </summary>
+	public const UInt16 ELEMENT_NODE = 1;
+
+	/// <summary>
+	/// What kind of node it is, such as <see cref="ELEMENT_NODE"/>, as <c>node.nodeType</c>.
+	/// </summary>
+	public UInt16 nodeType {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
+	/// The element this node is a child of, or <c>null</c>, as <c>node.parentElement</c>.
+	/// </summary>
+	public Element? parentElement {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
 }

@@ -1,12 +1,15 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace Blazorify.JavaScript;
 
 /// <summary>
-/// A JavaScript array, as <c>Array</c>; <c>foreach</c> over it is <c>for...of</c>.
+/// A JavaScript array, as <c>Array</c>; <c>foreach</c> over it is <c>for...of</c>, and a collection expression such as
+/// <c>[first, ..rest]</c> is the array literal <c>[first, ...rest]</c>.
 /// </summary>
+[CollectionBuilder(typeof(ArrayBuilder), nameof(ArrayBuilder.Create))]
 public sealed class Array<T> : IEnumerable<T> {
 
 	internal Array() {
@@ -44,6 +47,69 @@ public sealed class Array<T> : IEnumerable<T> {
 	/// The first item <paramref name="predicate"/> accepts, or <c>undefined</c>, as <c>array.find()</c>.
 	/// </summary>
 	public T find(Func<T, Boolean> predicate) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// The items <paramref name="predicate"/> accepts, as <c>array.filter()</c>.
+	/// </summary>
+	public Array<T> filter(Func<T, Boolean> predicate) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// Each item passed through <paramref name="callback"/>, as <c>array.map()</c>.
+	/// </summary>
+	public Array<U> map<U>(Func<T, U> callback) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// Each item and its index passed through <paramref name="callback"/>, as <c>array.map()</c>.
+	/// </summary>
+	public Array<U> map<U>(Func<T, Int32, U> callback) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// Calls <paramref name="callback"/> with each item and its index, as <c>array.forEach()</c>.
+	/// </summary>
+	public void forEach(Action<T, Int32> callback) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// Whether <paramref name="predicate"/> accepts any item, as <c>array.some()</c>.
+	/// </summary>
+	public Boolean some(Func<T, Boolean> predicate) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// Folds the items into one value, starting from <paramref name="initialValue"/>, as <c>array.reduce()</c>.
+	/// </summary>
+	public U reduce<U>(Func<U, T, U> callback, U initialValue) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// Adds items at the end and returns the new length, as <c>array.push()</c>; <c>push([..other])</c> is <c>push(...other)</c>.
+	/// </summary>
+	public Int32 push(params T[] items) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// The items as text, between <paramref name="separator"/>, as <c>array.join()</c>.
+	/// </summary>
+	public String join(String separator) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// Removes <paramref name="deleteCount"/> items from <paramref name="start"/> and returns them, as <c>array.splice()</c>.
+	/// </summary>
+	public Array<T> splice(Int32 start, Int32 deleteCount) {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}
 

@@ -20,7 +20,7 @@ public class Element : Node {
 	/// <summary>
 	/// Every descendant matching a CSS selector, in document order, as <c>element.querySelectorAll()</c>.
 	/// </summary>
-	public NodeList querySelectorAll(String selectors) {
+	public NodeList<Element> querySelectorAll(String selectors) {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}
 
@@ -128,6 +128,47 @@ public class Element : Node {
 	/// Replaces every child with <paramref name="nodes"/>, as <c>element.replaceChildren()</c>.
 	/// </summary>
 	public void replaceChildren(params Node[] nodes) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// The tag name, upper case for HTML, as <c>element.tagName</c>.
+	/// </summary>
+	public String tagName {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
+	/// The child elements, as <c>element.children</c>.
+	/// </summary>
+	public HTMLCollection children {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
+	/// The <c>data-*</c> attributes by camel-cased name, read and written as <c>element.dataset.fooBar</c>; a missing one is <c>undefined</c>. The browser defines it on HTML, SVG and MathML elements; it sits here so any element can be read.
+	/// </summary>
+	public dynamic dataset {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
+	/// The element itself or its nearest ancestor matching a CSS selector, or <c>null</c>, as <c>element.closest()</c>.
+	/// </summary>
+	public Element? closest(String selectors) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// Plays <paramref name="keyframes"/> on the element, as <c>element.animate()</c>.
+	/// </summary>
+	public Animation animate(System.Object? keyframes, KeyframeAnimationOptions options) {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}
 }

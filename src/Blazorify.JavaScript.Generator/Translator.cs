@@ -59,13 +59,19 @@ internal sealed class Translator {
 				case MethodDeclarationSyntax { Body: not null } method when method.Modifiers.Any(SyntaxKind.StaticKeyword):
 					var export = method.Modifiers.Any(SyntaxKind.PublicKeyword) ? "export " : String.Empty;
 
-					script.Append($"{export}{Async(method.Modifiers)}function {method.Identifier.ValueText}({Parameters(method.ParameterList)}) {{\n");
+					script.Append($"{export}{Async(method.Modifiers)}function {method.Identifier.ValueText}({this.Parameters(method.ParameterList)}) {{\n");
 					this.Statement(method.Body, 1, script);
 					script.Append("}\n");
 
 					break;
 				case ClassDeclarationSyntax nested when !nested.Modifiers.Any(SyntaxKind.StaticKeyword):
 					this.Class(nested, script);
+
+					break;
+				case ConstructorDeclarationSyntax { Body: not null } constructor when constructor.Modifiers.Any(SyntaxKind.StaticKeyword):
+					// A static constructor runs once, before the class is used; a module's top-level code runs once, as it
+					// loads. It is written where it stands, among the declarations around it.
+					this.Statement(constructor.Body, 0, script);
 
 					break;
 				default:
@@ -106,7 +112,7 @@ internal sealed class Translator {
 
 					break;
 				case MethodDeclarationSyntax { Body: not null } method when !method.Modifiers.Any(SyntaxKind.StaticKeyword):
-					members.Append($"\t{Async(method.Modifiers)}{method.Identifier.ValueText}({Parameters(method.ParameterList)}) {{\n");
+					members.Append($"\t{Async(method.Modifiers)}{method.Identifier.ValueText}({this.Parameters(method.ParameterList)}) {{\n");
 					this.Statement(method.Body, 2, members);
 					members.Append("\t}\n");
 
@@ -121,7 +127,7 @@ internal sealed class Translator {
 		script.Append($"class {type.Identifier.ValueText} {{\n");
 
 		if (constructor is not null || initializers.Length > 0) {
-			script.Append($"\tconstructor({(constructor is null ? String.Empty : Parameters(constructor.ParameterList))}) {{\n");
+			script.Append($"\tconstructor({(constructor is null ? String.Empty : this.Parameters(constructor.ParameterList))}) {{\n");
 			script.Append(initializers);
 
 			if (constructor?.Body is not null) {
@@ -161,6 +167,10 @@ internal sealed class Translator {
 				var keyword = this.IsReassigned(symbol, local.Parent!) ? "let" : "const";
 
 				script.Append($"{indent}{keyword} {variable.Identifier.ValueText} = {this.Expression(variable.Initializer.Value, depth)};\n");
+
+				break;
+			case LocalDeclarationStatementSyntax { Declaration.Variables: { Count: 1 } variables } when variables[0] is { Initializer: null } variable:
+				script.Append($"{indent}let {variable.Identifier.ValueText};\n");
 
 				break;
 			case IfStatementSyntax @if:
@@ -238,11 +248,25 @@ internal sealed class Translator {
 				script.Append($"{indent}}}\n");
 
 				break;
-			case TryStatementSyntax { Finally: null, Catches: { Count: 1 } catches } @try when catches[0] is { Declaration: null, Filter: null } @catch:
+			case TryStatementSyntax { Catches.Count: <= 1 } @try when @try.Catches.All(@catch => {
+				return @catch.Filter is null;
+			}) && (@try.Catches.Count == 1 || @try.Finally is not null):
 				script.Append($"{indent}try {{\n");
 				this.Statement(@try.Block, depth + 1, script);
-				script.Append($"{indent}}} catch {{\n");
-				this.Statement(@catch.Block, depth + 1, script);
+
+				foreach (var @catch in @try.Catches) {
+					// JavaScript catches whatever is thrown, so the type C# names is not written.
+					var caught = @catch.Declaration is { Identifier.ValueText: { Length: > 0 } name } ? $" ({name})" : String.Empty;
+
+					script.Append($"{indent}}} catch{caught} {{\n");
+					this.Statement(@catch.Block, depth + 1, script);
+				}
+
+				if (@try.Finally is not null) {
+					script.Append($"{indent}}} finally {{\n");
+					this.Statement(@try.Finally.Block, depth + 1, script);
+				}
+
 				script.Append($"{indent}}}\n");
 
 				break;
@@ -302,8 +326,15 @@ internal sealed class Translator {
 				return $"{this.Expression(access.Expression, depth)}.{access.Name.Identifier.ValueText}";
 			case ElementAccessExpressionSyntax { ArgumentList.Arguments: { Count: 1 } indexes } access when this.IsDynamic(access) || IsBrowser(this.model.GetTypeInfo(access.Expression).Type as INamedTypeSymbol):
 				return $"{this.Expression(access.Expression, depth)}[{this.Expression(indexes[0].Expression, depth)}]";
-			case InvocationExpressionSyntax invocation when invocation.Expression is IdentifierNameSyntax or MemberAccessExpressionSyntax && (this.IsDynamic(invocation) || this.IsDynamic(invocation.Expression) || symbol is IMethodSymbol method && (IsBrowser(method.ContainingType) || this.IsOwn(method))):
+			case InvocationExpressionSyntax invocation when invocation.Expression is IdentifierNameSyntax or MemberAccessExpressionSyntax or MemberBindingExpressionSyntax && (this.IsDynamic(invocation) || this.IsDynamic(invocation.Expression) || symbol is IMethodSymbol method && (IsBrowser(method.ContainingType) || this.IsOwn(method))):
 				return $"{this.Expression(invocation.Expression, depth)}({this.Arguments(invocation.ArgumentList, depth)})";
+			case InvocationExpressionSyntax { Expression: IdentifierNameSyntax called } invocation when symbol is IMethodSymbol { MethodKind: MethodKind.DelegateInvoke }:
+				// A delegate in C# is a function in JavaScript, called as one.
+				return $"{this.Expression(called, depth)}({this.Arguments(invocation.ArgumentList, depth)})";
+			case ConditionalAccessExpressionSyntax conditional:
+				return $"{this.Expression(conditional.Expression, depth)}?{this.Expression(conditional.WhenNotNull, depth)}";
+			case MemberBindingExpressionSyntax binding when symbol is not null && (IsBrowser(symbol.ContainingType) || this.IsOwn(symbol)):
+				return $".{binding.Name.Identifier.ValueText}";
 			case BaseObjectCreationExpressionSyntax creation when this.model.GetTypeInfo(creation).Type is INamedTypeSymbol created && (IsBrowser(created) || this.IsOwn(created)):
 				if (IsDictionary(created) && creation.ArgumentList is not { Arguments.Count: > 0 } && creation.Initializer is not null) {
 					var properties = creation.Initializer.Expressions.Select(property => {
@@ -322,6 +353,26 @@ internal sealed class Translator {
 				}
 
 				return $"new {created.Name}({(creation.ArgumentList is null ? String.Empty : this.Arguments(creation.ArgumentList, depth))})";
+			case AnonymousObjectCreationExpressionSyntax anonymous:
+				var members = anonymous.Initializers.Select(member => {
+					var value = this.Expression(member.Expression, depth);
+
+					if (member.NameEquals is null) {
+						return value;
+					}
+
+					var name = member.NameEquals.Name.Identifier.ValueText;
+
+					return name == value ? name : $"{name}: {value}";
+				});
+
+				return $"{{ {String.Join(", ", members)} }}";
+			case CollectionExpressionSyntax collection when this.model.GetOperation(collection)?.Type is IArrayTypeSymbol or INamedTypeSymbol { ContainingAssembly.Name: "Blazorify.JavaScript" }:
+				return $"[{this.Elements(collection, depth)}]";
+			case ImplicitArrayCreationExpressionSyntax array:
+				return $"[{String.Join(", ", array.Initializer.Expressions.Select(item => {
+					return this.Expression(item, depth);
+				}))}]";
 			case BinaryExpressionSyntax binary when binary.IsKind(SyntaxKind.EqualsExpression) || binary.IsKind(SyntaxKind.NotEqualsExpression):
 				// A typed null in C# is null or undefined in JavaScript, such as a Map's missing key, so it is compared
 				// loosely. Everything else, dynamic values included, is compared strictly.
@@ -342,6 +393,9 @@ internal sealed class Translator {
 			case CastExpressionSyntax cast when this.IsDynamic(cast.Expression) || this.model.GetTypeInfo(cast.Type).Type is { TypeKind: TypeKind.Dynamic } or INamedTypeSymbol { ContainingAssembly.Name: "Blazorify.JavaScript" }:
 				// JavaScript has no casts: a cast to a browser type or to dynamic only tells C# what the value is.
 				return this.Expression(cast.Expression, depth);
+			case CastExpressionSyntax { Expression: var group } cast when this.model.GetTypeInfo(cast.Type).Type is { TypeKind: TypeKind.Delegate } or { SpecialType: SpecialType.System_Delegate } && this.model.GetSymbolInfo(group).Symbol is IMethodSymbol function && this.IsOwn(function):
+				// A C# method needs a delegate type to be a value; in JavaScript a function already is one.
+				return this.Expression(group, depth);
 			case PostfixUnaryExpressionSyntax suppressed when suppressed.IsKind(SyntaxKind.SuppressNullableWarningExpression):
 				return this.Expression(suppressed.Operand, depth);
 			case IsPatternExpressionSyntax test:
@@ -353,7 +407,7 @@ internal sealed class Translator {
 			case LambdaExpressionSyntax lambda:
 				var parameters = lambda switch {
 					SimpleLambdaExpressionSyntax simple => simple.Parameter.Identifier.ValueText,
-					ParenthesizedLambdaExpressionSyntax parenthesized => $"({Parameters(parenthesized.ParameterList)})",
+					ParenthesizedLambdaExpressionSyntax parenthesized => $"({this.Parameters(parenthesized.ParameterList)})",
 					_ => String.Empty,
 				};
 				var head = $"{Async(lambda.Modifiers)}{parameters} => ";
@@ -409,8 +463,29 @@ internal sealed class Translator {
 	}
 
 	private String Arguments(BaseArgumentListSyntax arguments, Int32 depth) {
+		var bound = (this.model.GetOperation(arguments.Parent!) as IInvocationOperation)?.Arguments ?? [];
+
 		return String.Join(", ", arguments.Arguments.Select(argument => {
-			return this.Expression(argument.Expression, depth);
+			var spread = bound.Any(operation => {
+				return operation.Syntax == argument && operation.ArgumentKind == ArgumentKind.Explicit && operation.Parameter is { IsParams: true };
+			});
+
+			// An array passed whole to a params parameter is its items, so JavaScript spreads it.
+			if (!spread) {
+				return this.Expression(argument.Expression, depth);
+			}
+
+			return argument.Expression is CollectionExpressionSyntax collection ? this.Elements(collection, depth) : $"...{this.Expression(argument.Expression, depth)}";
+		}));
+	}
+
+	private String Elements(CollectionExpressionSyntax collection, Int32 depth) {
+		return String.Join(", ", collection.Elements.Select(element => {
+			return element switch {
+				ExpressionElementSyntax item => this.Expression(item.Expression, depth),
+				SpreadElementSyntax spread => $"...{this.Expression(spread.Expression, depth)}",
+				_ => this.Refuse(element, element.ToString()),
+			};
 		}));
 	}
 
@@ -465,9 +540,9 @@ internal sealed class Translator {
 		return String.Empty;
 	}
 
-	private static String Parameters(ParameterListSyntax parameters) {
+	private String Parameters(ParameterListSyntax parameters) {
 		return String.Join(", ", parameters.Parameters.Select(parameter => {
-			return parameter.Identifier.ValueText;
+			return parameter.Default is null ? parameter.Identifier.ValueText : $"{parameter.Identifier.ValueText} = {this.Expression(parameter.Default.Value, 0)}";
 		}));
 	}
 
