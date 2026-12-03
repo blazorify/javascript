@@ -40,7 +40,24 @@ public sealed class MotionScriptTests : IClassFixture<BrowserFixture> {
 	private const String Scenario = """
 		async script => {
 			const frames = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-			const describe = element => element.getAnimations().map(a => {
+			// Every animation either script makes is kept, so one that is over still shows how it was made.
+			const born = new WeakMap();
+			const animations = [];
+			const animate = Element.prototype.animate;
+			Element.prototype.animate = function (...args) {
+				const animation = animate.apply(this, args);
+				born.set(this, [...(born.get(this) ?? []), animation]);
+				animations.push(animation);
+				return animation;
+			};
+			// Under reduced motion an entrance lasts 200 milliseconds, so whether it is still playing at a snapshot
+			// depends on the machine: a snapshot waits until every short animation is over.
+			const settled = async () => {
+				for (let tries = 0; tries < 300 && animations.some(a => a.playState === 'running' && a.effect.getComputedTiming().endTime < 1000); tries++) {
+					await frames();
+				}
+			};
+			const describe = element => (born.get(element) ?? []).map(a => {
 				const timing = a.effect.getTiming();
 				return {
 					state: a.playState,
@@ -64,6 +81,7 @@ public sealed class MotionScriptTests : IClassFixture<BrowserFixture> {
 			module.afterWebStarted();
 			module.afterStarted();
 			await frames();
+			await settled();
 			steps.started = snapshot();
 
 			const state = document.getElementById('state');
@@ -85,6 +103,7 @@ public sealed class MotionScriptTests : IClassFixture<BrowserFixture> {
 			added.dataset.bmEnter = document.getElementById('load').dataset.bmEnter;
 			document.body.append(added);
 			await frames();
+			await settled();
 			steps.added = describe(added);
 
 			// Swapped while its entrance is surely playing: started just now, not 250 milliseconds after the page loaded,
@@ -100,6 +119,7 @@ public sealed class MotionScriptTests : IClassFixture<BrowserFixture> {
 			copy.id = 'resumed';
 			prerendered.replaceWith(copy);
 			await frames();
+			await settled();
 			steps.resumed = { state: copy.dataset.bmState ?? null, animations: describe(copy) };
 
 			const below = document.getElementById('below');
@@ -113,11 +133,10 @@ public sealed class MotionScriptTests : IClassFixture<BrowserFixture> {
 			document.getElementById('later').scrollIntoView();
 
 			// The observer reports in its own time, so the snapshot waits for both to start, or gives up and shows they did not.
-			for (let tries = 0; tries < 60 && !['later', 'stillWaiting'].every(id => document.getElementById(id).getAnimations().some(a => a.playState === 'running')); tries++) {
+			for (let tries = 0; tries < 60 && !['later', 'stillWaiting'].every(id => born.has(document.getElementById(id))); tries++) {
 				await frames();
 			}
-
-			// Only these two: under reduced motion an entrance lasts 200 milliseconds, so the rest may be over by now.
+			await settled();
 			steps.scrolled = ['later', 'stillWaiting'].map(id => describe(document.getElementById(id)));
 
 			const target = document.getElementById('target');
@@ -132,6 +151,7 @@ public sealed class MotionScriptTests : IClassFixture<BrowserFixture> {
 			const timeline = document.getElementById('timeline');
 			motion.replay(timeline);
 			await frames();
+			await settled();
 			steps.replayed = [...timeline.children].map(describe);
 			steps.logged = logged;
 
