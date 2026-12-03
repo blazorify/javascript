@@ -14,6 +14,40 @@ public sealed class PortSwapTests : IClassFixture<HostFixture> {
 	}
 
 	/// <summary>
+	/// An interactive chart page, running the port on a live circuit, requests nothing that fails and logs no error.
+	/// Charts' own data-change test requires a clean console without saying which request broke it; this names it.
+	/// </summary>
+	[Theory]
+	[InlineData("chromium")]
+	[InlineData("firefox")]
+	[InlineData("webkit")]
+	public async Task InteractivePage_LoadsEverything(String engine) {
+		var browser = await this.host.Browser(engine);
+		var context = await browser.NewContextAsync();
+		var page = await context.NewPageAsync();
+		var failures = new List<String>();
+
+		page.Response += (sender, response) => {
+			if (response.Status >= 400) {
+				failures.Add($"{response.Status} {response.Url}");
+			}
+		};
+		page.RequestFailed += (sender, request) => {
+			failures.Add($"{request.Failure} {request.Url}");
+		};
+		page.Console += (sender, message) => {
+			if (message.Type == "error") {
+				failures.Add(message.Text);
+			}
+		};
+		await page.GotoAsync($"{this.host.BaseUrl}/interactive");
+		await page.WaitForTimeoutAsync(2500);
+		await context.CloseAsync();
+
+		Assert.Empty(failures);
+	}
+
+	/// <summary>
 	/// A chart page asks Blazor for Charts' initializer and gets the port, which then starts the first draw.
 	/// </summary>
 	[Theory]
