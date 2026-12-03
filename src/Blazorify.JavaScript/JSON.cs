@@ -13,4 +13,11 @@ public static class JSON {
 	public static dynamic parse(String text) {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}
+
+	/// <summary>
+	/// <paramref name="value"/> as JSON text, as <c>JSON.stringify()</c>.
+	/// </summary>
+	public static String stringify(System.Object? value) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
 }

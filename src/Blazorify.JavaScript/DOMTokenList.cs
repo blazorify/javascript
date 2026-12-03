@@ -23,4 +23,11 @@ public sealed class DOMTokenList {
 	public void remove(params String[] tokens) {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}
+
+	/// <summary>
+	/// Whether <paramref name="token"/> is in the list, as <c>tokenList.contains()</c>.
+	/// </summary>
+	public Boolean contains(String token) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
 }

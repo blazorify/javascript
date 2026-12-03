@@ -87,11 +87,18 @@ public sealed class MotionScriptTests : IClassFixture<BrowserFixture> {
 			await frames();
 			steps.added = describe(added);
 
-			const load = document.getElementById('load');
-			const copy = load.cloneNode(true);
+			// Swapped while its entrance is surely playing: started just now, not 250 milliseconds after the page loaded,
+			// which under reduced motion is the whole entrance and on a slow machine already over.
+			const prerendered = document.createElement('div');
+			prerendered.id = 'prerendered';
+			prerendered.dataset.bmOn = 'load';
+			prerendered.dataset.bmEnter = document.getElementById('load').dataset.bmEnter;
+			document.body.append(prerendered);
+			await null;
+			const copy = prerendered.cloneNode(true);
 			delete copy.dataset.bmState;
 			copy.id = 'resumed';
-			load.replaceWith(copy);
+			prerendered.replaceWith(copy);
 			await frames();
 			steps.resumed = { state: copy.dataset.bmState ?? null, animations: describe(copy) };
 

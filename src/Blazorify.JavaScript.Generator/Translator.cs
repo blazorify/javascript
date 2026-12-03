@@ -39,7 +39,7 @@ internal sealed class Translator {
 		}
 	}
 
-	public String Translate(ClassDeclarationSyntax type) {
+	public String Translate(ClassDeclarationSyntax type, Boolean classic) {
 		var script = new StringBuilder();
 
 		this.module = this.model.GetDeclaredSymbol(type);
@@ -57,7 +57,7 @@ internal sealed class Translator {
 
 					break;
 				case MethodDeclarationSyntax { Body: not null } method when method.Modifiers.Any(SyntaxKind.StaticKeyword):
-					var export = method.Modifiers.Any(SyntaxKind.PublicKeyword) ? "export " : String.Empty;
+					var export = method.Modifiers.Any(SyntaxKind.PublicKeyword) && !classic ? "export " : String.Empty;
 
 					script.Append($"{export}{Async(method.Modifiers)}function {method.Identifier.ValueText}({this.Parameters(method.ParameterList)}) {{\n");
 					this.Statement(method.Body, 1, script);
@@ -81,7 +81,18 @@ internal sealed class Translator {
 			}
 		}
 
-		return script.ToString();
+		if (!classic) {
+			return script.ToString();
+		}
+
+		// A classic script shares the page's global scope; inside a function its declarations stay its own.
+		var wrapped = new StringBuilder("(() => {\n");
+
+		foreach (var line in script.ToString().TrimEnd('\n').Split('\n')) {
+			wrapped.Append(line.Length == 0 ? "\n" : $"\t{line}\n");
+		}
+
+		return wrapped.Append("})();\n").ToString();
 	}
 
 	/// <summary>
@@ -210,6 +221,18 @@ internal sealed class Translator {
 				script.Append($"{indent}}}\n");
 
 				break;
+			case ForStatementSyntax { Declaration.Variables: { Count: 1 } variables, Condition: not null, Incrementors.Count: 1 } loop when variables[0] is { Initializer: not null } variable:
+				script.Append($"{indent}for (let {variable.Identifier.ValueText} = {this.Expression(variable.Initializer.Value, depth)}; {this.Expression(loop.Condition, depth)}; {this.Expression(loop.Incrementors[0], depth)}) {{\n");
+				this.Statement(loop.Statement, depth + 1, script);
+				script.Append($"{indent}}}\n");
+
+				break;
+			case LocalFunctionStatementSyntax { Body: not null } function:
+				script.Append($"{indent}{Async(function.Modifiers)}function {function.Identifier.ValueText}({this.Parameters(function.ParameterList)}) {{\n");
+				this.Statement(function.Body, depth + 1, script);
+				script.Append($"{indent}}}\n");
+
+				break;
 			case WhileStatementSyntax loop:
 				script.Append($"{indent}while ({this.Expression(loop.Condition, depth)}) {{\n");
 				this.Statement(loop.Statement, depth + 1, script);
@@ -279,8 +302,9 @@ internal sealed class Translator {
 
 	private String Expression(ExpressionSyntax expression, Int32 depth) {
 		var info = this.model.GetSymbolInfo(expression);
-		// A call with a dynamic argument is bound at run time, so Roslyn offers its target only as a candidate.
-		var symbol = info.Symbol ?? (info.CandidateReason == CandidateReason.LateBound ? info.CandidateSymbols.FirstOrDefault() : null);
+		// A call with a dynamic argument is bound at run time, so Roslyn offers its target only as a candidate. A
+		// method named where a delegate is expected is bound as a reference to the function it names.
+		var symbol = info.Symbol ?? (info.CandidateReason == CandidateReason.LateBound ? info.CandidateSymbols.FirstOrDefault() : (this.model.GetOperation(expression) as IMethodReferenceOperation)?.Method);
 
 		switch (expression) {
 			case LiteralExpressionSyntax { Token.Value: String text }:
@@ -315,6 +339,8 @@ internal sealed class Translator {
 				return parameter.Name;
 			case IdentifierNameSyntax when symbol is ILocalSymbol local:
 				return this.aliases.TryGetValue(local, out var alias) ? alias : local.Name;
+			case IdentifierNameSyntax when symbol is IMethodSymbol { MethodKind: MethodKind.LocalFunction }:
+				return symbol.Name;
 			case IdentifierNameSyntax when symbol is IFieldSymbol { IsStatic: true } or IMethodSymbol { IsStatic: true } && this.IsOwn(symbol):
 				return symbol!.Name;
 			case IdentifierNameSyntax or MemberAccessExpressionSyntax when symbol is IPropertySymbol or IMethodSymbol && symbol.IsStatic && IsGlobal(symbol.ContainingType):
@@ -366,7 +392,12 @@ internal sealed class Translator {
 					return name == value ? name : $"{name}: {value}";
 				});
 
-				return $"{{ {String.Join(", ", members)} }}";
+				return anonymous.Initializers.Count == 0 ? "{}" : $"{{ {String.Join(", ", members)} }}";
+			case TupleExpressionSyntax tuple:
+				// A tuple is how C# writes a short array of mixed values, which a deconstructing foreach takes apart.
+				return $"[{String.Join(", ", tuple.Arguments.Select(item => {
+					return this.Expression(item.Expression, depth);
+				}))}]";
 			case CollectionExpressionSyntax collection when this.model.GetOperation(collection)?.Type is IArrayTypeSymbol or INamedTypeSymbol { ContainingAssembly.Name: "Blazorify.JavaScript" }:
 				return $"[{this.Elements(collection, depth)}]";
 			case ImplicitArrayCreationExpressionSyntax array:
@@ -380,7 +411,7 @@ internal sealed class Translator {
 				var equality = binary.IsKind(SyntaxKind.EqualsExpression) ? (loose ? "==" : "===") : (loose ? "!=" : "!==");
 
 				return $"{this.Expression(binary.Left, depth)} {equality} {this.Expression(binary.Right, depth)}";
-			case BinaryExpressionSyntax binary when binary.OperatorToken.Kind() is SyntaxKind.BarBarToken or SyntaxKind.AmpersandAmpersandToken or SyntaxKind.QuestionQuestionToken or SyntaxKind.PlusToken or SyntaxKind.MinusToken or SyntaxKind.AsteriskToken or SyntaxKind.SlashToken or SyntaxKind.PercentToken or SyntaxKind.LessThanToken or SyntaxKind.LessThanEqualsToken or SyntaxKind.GreaterThanToken or SyntaxKind.GreaterThanEqualsToken:
+			case BinaryExpressionSyntax binary when binary.OperatorToken.Kind() is SyntaxKind.BarBarToken or SyntaxKind.AmpersandAmpersandToken or SyntaxKind.QuestionQuestionToken or SyntaxKind.PlusToken or SyntaxKind.MinusToken or SyntaxKind.AsteriskToken or SyntaxKind.SlashToken or SyntaxKind.PercentToken or SyntaxKind.AmpersandToken or SyntaxKind.LessThanToken or SyntaxKind.LessThanEqualsToken or SyntaxKind.GreaterThanToken or SyntaxKind.GreaterThanEqualsToken:
 				return $"{this.Expression(binary.Left, depth)} {binary.OperatorToken.Text} {this.Expression(binary.Right, depth)}";
 			case PrefixUnaryExpressionSyntax unary when unary.OperatorToken.Kind() is SyntaxKind.ExclamationToken or SyntaxKind.MinusToken or SyntaxKind.PlusPlusToken or SyntaxKind.MinusMinusToken:
 				return $"{unary.OperatorToken.Text}{this.Expression(unary.Operand, depth)}";
@@ -393,7 +424,7 @@ internal sealed class Translator {
 			case CastExpressionSyntax cast when this.IsDynamic(cast.Expression) || this.model.GetTypeInfo(cast.Type).Type is { TypeKind: TypeKind.Dynamic } or INamedTypeSymbol { ContainingAssembly.Name: "Blazorify.JavaScript" }:
 				// JavaScript has no casts: a cast to a browser type or to dynamic only tells C# what the value is.
 				return this.Expression(cast.Expression, depth);
-			case CastExpressionSyntax { Expression: var group } cast when this.model.GetTypeInfo(cast.Type).Type is { TypeKind: TypeKind.Delegate } or { SpecialType: SpecialType.System_Delegate } && this.model.GetSymbolInfo(group).Symbol is IMethodSymbol function && this.IsOwn(function):
+			case CastExpressionSyntax { Expression: var group } cast when this.model.GetTypeInfo(cast.Type).Type is { TypeKind: TypeKind.Delegate } or { SpecialType: SpecialType.System_Delegate } && (group is ParenthesizedExpressionSyntax { Expression: LambdaExpressionSyntax } || this.model.GetSymbolInfo(group).Symbol is IMethodSymbol function && this.IsOwn(function)):
 				// A C# method needs a delegate type to be a value; in JavaScript a function already is one.
 				return this.Expression(group, depth);
 			case PostfixUnaryExpressionSyntax suppressed when suppressed.IsKind(SyntaxKind.SuppressNullableWarningExpression):
@@ -526,7 +557,7 @@ internal sealed class Translator {
 			var target = node switch {
 				AssignmentExpressionSyntax assignment => assignment.Left,
 				PrefixUnaryExpressionSyntax unary when unary.OperatorToken.Kind() is SyntaxKind.PlusPlusToken or SyntaxKind.MinusMinusToken => unary.Operand,
-				PostfixUnaryExpressionSyntax unary => unary.Operand,
+				PostfixUnaryExpressionSyntax unary when unary.OperatorToken.Kind() is SyntaxKind.PlusPlusToken or SyntaxKind.MinusMinusToken => unary.Operand,
 				_ => null,
 			};
 

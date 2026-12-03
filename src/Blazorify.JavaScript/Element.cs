@@ -171,4 +171,20 @@ public class Element : Node {
 	public Animation animate(System.Object? keyframes, KeyframeAnimationOptions options) {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}
+
+	/// <summary>
+	/// The element's attributes, as <c>element.attributes</c>.
+	/// </summary>
+	public NamedNodeMap attributes {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
+	/// An attribute's value, or <c>null</c>, as <c>element.getAttribute()</c>.
+	/// </summary>
+	public String? getAttribute(String qualifiedName) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
 }

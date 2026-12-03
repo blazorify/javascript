@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -22,7 +23,10 @@ public sealed class ScriptGenerator : IIncrementalGenerator {
 			(attribute, cancellationToken) => {
 				var type = (INamedTypeSymbol)attribute.TargetSymbol;
 				var translator = new Translator(attribute.SemanticModel);
-				var script = translator.Translate((ClassDeclarationSyntax)attribute.TargetNode);
+				var classic = attribute.Attributes[0].NamedArguments.Any(argument => {
+					return argument is { Key: "Classic", Value.Value: true };
+				});
+				var script = translator.Translate((ClassDeclarationSyntax)attribute.TargetNode, classic);
 				var run = 0;
 				var longestRun = 0;
 
@@ -41,7 +45,7 @@ public sealed class ScriptGenerator : IIncrementalGenerator {
 				}
 
 				source.Append($"{(type.IsStatic ? "static " : String.Empty)}partial class {type.Name} {{\n");
-				source.Append("\t/// <summary>\n\t/// The ES module translated from this class's methods.\n\t/// </summary>\n");
+				source.Append($"\t/// <summary>\n\t/// The {(classic ? "classic script" : "ES module")} translated from this class's methods.\n\t/// </summary>\n");
 				source.Append($"\tpublic const global::System.String Script = {quotes}\n");
 
 				foreach (var line in script.Split(['\n'], StringSplitOptions.None)) {

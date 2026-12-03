@@ -13,4 +13,11 @@ public static class Reflect {
 	public static Boolean has(System.Object target, String propertyKey) {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}
+
+	/// <summary>
+	/// Removes the property <paramref name="propertyKey"/>, as <c>Reflect.deleteProperty()</c> and JavaScript's <c>delete</c>.
+	/// </summary>
+	public static Boolean deleteProperty(System.Object target, String propertyKey) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
 }

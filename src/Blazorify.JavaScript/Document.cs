@@ -39,4 +39,22 @@ public sealed class Document : Node {
 	public Text createTextNode(String data) {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}
+
+	/// <summary>
+	/// The <c>&lt;script&gt;</c> element running now, or <c>null</c> in a module or a callback, as <c>document.currentScript</c>.
+	/// </summary>
+	public HTMLScriptElement? currentScript {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
+	/// <c>visible</c> or <c>hidden</c>, as <c>document.visibilityState</c>.
+	/// </summary>
+	public String visibilityState {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
 }

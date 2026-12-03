@@ -25,4 +25,11 @@ public sealed class MutationObserver {
 	public void observe(Node target, MutationObserverInit options) {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}
+
+	/// <summary>
+	/// Stops reporting changes, as <c>observer.disconnect()</c>.
+	/// </summary>
+	public void disconnect() {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
 }

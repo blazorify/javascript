@@ -30,4 +30,11 @@ public class EventTarget {
 	public void removeEventListener(String type, Delegate listener) {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}
+
+	/// <summary>
+	/// Stops calling a listener added with the same <c>capture</c>, as <c>target.removeEventListener()</c>.
+	/// </summary>
+	public void removeEventListener(String type, Delegate listener, EventListenerOptions options) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
 }
