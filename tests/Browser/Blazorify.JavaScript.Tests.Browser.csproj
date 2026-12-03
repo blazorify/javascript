@@ -18,6 +18,26 @@
   </ItemGroup>
 
   <!--
+    The ports are compared with the scripts they replace, read from each library's own working tree. CI checks
+    them out under .ports/; locally they are the workspace's sibling folders.
+  -->
+  <PropertyGroup>
+    <ChartsRepository Condition="'$(ChartsRepository)' == ''">$(MSBuildThisFileDirectory)../../../Charts</ChartsRepository>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>ChartsRepository</_Parameter1>
+      <_Parameter2>$([System.IO.Path]::GetFullPath('$(ChartsRepository)'))</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <!-- Charts' own browser suite, compiled here unchanged, runs against the port through Charts/Suite/HostFixture.cs. -->
+  <ItemGroup>
+    <Compile Include="$(ChartsRepository)/tests/Browser/ChartBrowserTests.cs" Link="Charts/Suite/ChartBrowserTests.cs" />
+  </ItemGroup>
+
+  <!--
     With -p:BlazorifyJavaScriptVersion=<v> the tests restore the package packed into artifacts/, so CI runs
     them against the generator exactly as it ships. Without it they build against the sources.
   -->

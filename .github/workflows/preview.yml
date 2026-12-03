@@ -45,15 +45,23 @@ jobs:
       - name: Integration tests
         run: dotnet test tests/Integration --configuration Release /p:BlazorifyJavaScriptVersion=${{ steps.version.outputs.version }}
 
+      # Each port is compared with the script it replaces, and run under that library's own browser suite.
+      - name: Check out Charts
+        uses: actions/checkout@v4
+        with:
+          repository: blazorify/charts
+          ref: dev
+          path: .ports/charts
+
       # The browser tests restore the package packed above, so they prove the generator exactly as it ships.
       - name: Build browser tests
-        run: dotnet build tests/Browser --configuration Release /p:BlazorifyJavaScriptVersion=${{ steps.version.outputs.version }}
+        run: dotnet build tests/Browser --configuration Release /p:BlazorifyJavaScriptVersion=${{ steps.version.outputs.version }} /p:ChartsRepository=${{ github.workspace }}/.ports/charts
 
       - name: Install Playwright browsers
         run: pwsh tests/Browser/bin/Release/net10.0/playwright.ps1 install --with-deps chromium firefox webkit
 
       - name: Browser tests
-        run: dotnet test tests/Browser --no-build --configuration Release /p:BlazorifyJavaScriptVersion=${{ steps.version.outputs.version }}
+        run: dotnet test tests/Browser --no-build --configuration Release /p:BlazorifyJavaScriptVersion=${{ steps.version.outputs.version }} /p:ChartsRepository=${{ github.workspace }}/.ports/charts
 
       - name: Upload package
         uses: actions/upload-artifact@v4
