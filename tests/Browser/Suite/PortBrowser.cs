@@ -1,19 +1,21 @@
-using Blazorify.JavaScript.Tests.Browser.Charts;
 using Microsoft.Playwright;
 
-namespace Blazorify.Charts.Tests.Browser;
+namespace Blazorify.JavaScript.Tests.Browser.Suite;
 
 /// <summary>
-/// A browser whose every page gets <see cref="ChartsScript.Script"/> where it asks for Charts' own initializer, so
-/// Charts' suite runs unchanged against the port.
+/// A browser whose every page gets a port where it asks for a library's own initializer, so the library's suite runs
+/// unchanged against the port.
 /// </summary>
 internal sealed class PortBrowser : IBrowser {
-	private const String Initializer = "**/_content/Blazorify.Charts/Blazorify.Charts.*lib.module.js";
 	private readonly IBrowser browser;
+	private readonly String initializer;
+	private readonly String script;
 	private readonly Action served;
 
-	public PortBrowser(IBrowser browser, Action served) {
+	public PortBrowser(IBrowser browser, String initializer, String script, Action served) {
 		this.browser = browser;
+		this.initializer = initializer;
+		this.script = script;
 		this.served = served;
 	}
 
@@ -62,16 +64,16 @@ internal sealed class PortBrowser : IBrowser {
 	public async Task<IBrowserContext> NewContextAsync(BrowserNewContextOptions? options = null) {
 		var context = await this.browser.NewContextAsync(options);
 
-		await context.RouteAsync(Initializer, async route => {
+		await context.RouteAsync(this.initializer, async route => {
 			this.served();
-			await route.FulfillAsync(new() { ContentType = "text/javascript", Body = ChartsScript.Script });
+			await route.FulfillAsync(new() { ContentType = "text/javascript", Body = this.script });
 		});
 
 		return context;
 	}
 
 	public Task<IPage> NewPageAsync(BrowserNewPageOptions? options = null) {
-		throw new NotSupportedException("Charts' suite opens pages through NewContextAsync, which serves the port.");
+		throw new NotSupportedException("The suites open pages through NewContextAsync, which serves the port.");
 	}
 
 	public Task CloseAsync(BrowserCloseOptions? options = null) {

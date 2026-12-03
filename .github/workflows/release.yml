@@ -58,15 +58,22 @@ jobs:
           ref: dev
           path: .ports/webvisor
 
+      - name: Check out Motion
+        uses: actions/checkout@v4
+        with:
+          repository: blazorify/motion
+          ref: dev
+          path: .ports/motion
+
       # The browser tests restore the package packed above, so they prove the generator exactly as it ships.
       - name: Build browser tests
-        run: dotnet build tests/Browser --configuration Release /p:BlazorifyJavaScriptVersion=${{ steps.version.outputs.version }} /p:ChartsRepository=${{ github.workspace }}/.ports/charts /p:WebvisorRepository=${{ github.workspace }}/.ports/webvisor
+        run: dotnet build tests/Browser --configuration Release /p:BlazorifyJavaScriptVersion=${{ steps.version.outputs.version }} /p:ChartsRepository=${{ github.workspace }}/.ports/charts /p:WebvisorRepository=${{ github.workspace }}/.ports/webvisor /p:MotionRepository=${{ github.workspace }}/.ports/motion
 
       - name: Install Playwright browsers
         run: pwsh tests/Browser/bin/Release/net10.0/playwright.ps1 install --with-deps chromium firefox webkit
 
       - name: Browser tests
-        run: dotnet test tests/Browser --no-build --configuration Release /p:BlazorifyJavaScriptVersion=${{ steps.version.outputs.version }} /p:ChartsRepository=${{ github.workspace }}/.ports/charts /p:WebvisorRepository=${{ github.workspace }}/.ports/webvisor
+        run: dotnet test tests/Browser --no-build --configuration Release /p:BlazorifyJavaScriptVersion=${{ steps.version.outputs.version }} /p:ChartsRepository=${{ github.workspace }}/.ports/charts /p:WebvisorRepository=${{ github.workspace }}/.ports/webvisor /p:MotionRepository=${{ github.workspace }}/.ports/motion
 
       # Webvisor's own player tests, run against the port.
       - name: Webvisor suite

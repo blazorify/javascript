@@ -66,4 +66,38 @@ public static class Globals {
 	public static void cancelAnimationFrame(Int32 handle) {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}
+
+	/// <summary>
+	/// The global object, the same as <see cref="window"/> in a page, as <c>globalThis</c>.
+	/// </summary>
+	public static Window globalThis {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
+	/// JavaScript's <c>undefined</c>, as a missing property reads.
+	/// </summary>
+	public static System.Object? undefined {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
+	/// The browser's console, as <c>console</c>.
+	/// </summary>
+	public static BuiltIns.Console console {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
+	/// <paramref name="value"/> converted to a number, as <c>Number()</c>.
+	/// </summary>
+	public static Double Number(System.Object? value) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
 }

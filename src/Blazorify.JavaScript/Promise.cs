@@ -24,4 +24,11 @@ public sealed class Promise {
 	public TaskAwaiter GetAwaiter() {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}
+
+	/// <summary>
+	/// A promise that settles when every one of <paramref name="values"/> has, and fails when one fails, as <c>Promise.all()</c>.
+	/// </summary>
+	public static Promise all(Array<Promise> values) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
 }
