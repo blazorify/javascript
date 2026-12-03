@@ -54,4 +54,13 @@ public sealed class DOMRect {
 			throw new NotSupportedException(Globals.BrowserOnly);
 		}
 	}
+
+	/// <summary>
+	/// As <c>rect.height</c>.
+	/// </summary>
+	public Double height {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
 }

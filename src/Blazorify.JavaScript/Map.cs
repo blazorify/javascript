@@ -32,6 +32,13 @@ public sealed class Map<K, V> : IEnumerable<(K, V)> {
 	}
 
 	/// <summary>
+	/// Whether <paramref name="key"/> has a value, as <c>map.has()</c>.
+	/// </summary>
+	public Boolean has(K key) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
 	/// Removes <paramref name="key"/>, as <c>map.delete()</c>.
 	/// </summary>
 	public Boolean delete(K key) {
@@ -50,6 +57,13 @@ public sealed class Map<K, V> : IEnumerable<(K, V)> {
 	}
 
 	IEnumerator IEnumerable.GetEnumerator() {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// The keys, in insertion order, as <c>map.keys()</c>.
+	/// </summary>
+	public IEnumerable<K> keys() {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}
 }

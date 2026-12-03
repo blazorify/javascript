@@ -12,4 +12,11 @@ namespace Blazorify.JavaScript;
 /// </remarks>
 [AttributeUsage(AttributeTargets.Class, Inherited = false)]
 public sealed class JavaScriptAttribute : Attribute {
+
+	/// <summary>
+	/// Translates the class into a classic script instead of a module: its code runs inside
+	/// <c>(() => { ... })();</c>, as a page's <c>&lt;script src&gt;</c> without <c>type="module"</c> runs it, and nothing is
+	/// exported. A script that reads <c>document.currentScript</c> needs this; a module has none.
+	/// </summary>
+	public Boolean Classic { get; set; }
 }

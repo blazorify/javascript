@@ -27,4 +27,31 @@ public sealed class MutationRecord {
 			throw new NotSupportedException(Globals.BrowserOnly);
 		}
 	}
+
+	/// <summary>
+	/// <c>childList</c>, <c>attributes</c> or <c>characterData</c>, as <c>mutationRecord.type</c>.
+	/// </summary>
+	public String type {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
+	/// The node that changed, as <c>mutationRecord.target</c>.
+	/// </summary>
+	public Node target {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
+	/// The attribute that changed, or <c>null</c>, as <c>mutationRecord.attributeName</c>.
+	/// </summary>
+	public String? attributeName {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
 }

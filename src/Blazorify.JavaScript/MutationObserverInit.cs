@@ -18,4 +18,14 @@ public sealed class MutationObserverInit {
 	/// Report changes anywhere under the target, not only on it, as <c>subtree</c>.
 	/// </summary>
 	public Boolean subtree { get; set; }
+
+	/// <summary>
+	/// Report attribute changes, as <c>attributes</c>.
+	/// </summary>
+	public Boolean attributes { get; set; }
+
+	/// <summary>
+	/// Report changes to text, as <c>characterData</c>.
+	/// </summary>
+	public Boolean characterData { get; set; }
 }

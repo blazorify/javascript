@@ -30,3 +30,20 @@ public sealed class WebKitPlayerTests : PlayerTests, IClassFixture<WebKitPlayerT
 		}
 	}
 }
+
+/// <summary>
+/// Webvisor's <see cref="RecorderTests"/> take no engine and run in Chromium. These subclasses run the same tests,
+/// inherited unchanged, in Firefox and WebKit.
+/// </summary>
+public sealed class FirefoxRecorderTests : RecorderTests, IClassFixture<FirefoxPlayerTests.Host> {
+
+	public FirefoxRecorderTests(FirefoxPlayerTests.Host host) : base(host) {
+	}
+}
+
+/// <inheritdoc cref="FirefoxRecorderTests"/>
+public sealed class WebKitRecorderTests : RecorderTests, IClassFixture<WebKitPlayerTests.Host> {
+
+	public WebKitRecorderTests(WebKitPlayerTests.Host host) : base(host) {
+	}
+}

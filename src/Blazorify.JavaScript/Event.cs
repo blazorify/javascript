@@ -9,4 +9,13 @@ public class Event {
 
 	internal Event() {
 	}
+
+	/// <summary>
+	/// What the event was sent to, as <c>event.target</c>.
+	/// </summary>
+	public EventTarget? target {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
 }

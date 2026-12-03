@@ -20,4 +20,37 @@ public static class StringPrototype {
 	public static Boolean startsWith(this String text, String searchString) {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}
+
+	/// <summary>
+	/// The text repeated <paramref name="count"/> times, as <c>string.repeat()</c>.
+	/// </summary>
+	public static String repeat(this String text, Int32 count) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// The text in lower case, as <c>string.toLowerCase()</c>.
+	/// </summary>
+	public static String toLowerCase(this String text) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// The text with what <paramref name="pattern"/> matches replaced, as <c>string.replace()</c>.
+	/// </summary>
+	public static String replace(this String text, RegExp pattern, String replacement) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	extension(String text) {
+
+		/// <summary>
+		/// The number of UTF-16 code units, as <c>string.length</c>.
+		/// </summary>
+		public Int32 length {
+			get {
+				throw new NotSupportedException(Globals.BrowserOnly);
+			}
+		}
+	}
 }

@@ -18,4 +18,13 @@ public class HTMLElement : Element {
 			throw new NotSupportedException(Globals.BrowserOnly);
 		}
 	}
+
+	/// <summary>
+	/// Whether the visitor can edit the element's content, as <c>element.isContentEditable</c>.
+	/// </summary>
+	public Boolean isContentEditable {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
 }

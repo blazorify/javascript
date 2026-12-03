@@ -88,4 +88,48 @@ public class Node : EventTarget {
 			throw new NotSupportedException(Globals.BrowserOnly);
 		}
 	}
+
+	/// <summary>
+	/// The <see cref="nodeType"/> of text, as <c>Node.TEXT_NODE</c>.
+	/// </summary>
+	public const UInt16 TEXT_NODE = 3;
+
+	/// <summary>
+	/// Set by <see cref="compareDocumentPosition"/> when the other node comes after this one, as <c>Node.DOCUMENT_POSITION_FOLLOWING</c>.
+	/// </summary>
+	public const UInt16 DOCUMENT_POSITION_FOLLOWING = 4;
+
+	/// <summary>
+	/// The node after this one under the same parent, or <c>null</c>, as <c>node.nextSibling</c>.
+	/// </summary>
+	public Node? nextSibling {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
+	/// The children, text included, as <c>node.childNodes</c>.
+	/// </summary>
+	public NodeList<Node> childNodes {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
+	/// The address relative addresses resolve against, as <c>node.baseURI</c>.
+	/// </summary>
+	public String baseURI {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
+	/// Where <paramref name="other"/> stands against this node, as bits such as <see cref="DOCUMENT_POSITION_FOLLOWING"/>, as <c>node.compareDocumentPosition()</c>.
+	/// </summary>
+	public UInt16 compareDocumentPosition(Node other) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
 }

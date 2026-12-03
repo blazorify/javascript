@@ -113,6 +113,13 @@ public sealed class Array<T> : IEnumerable<T> {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}
 
+	/// <summary>
+	/// Sorts the items in place by <paramref name="compareFn"/> and returns the array, as <c>array.sort()</c>.
+	/// </summary>
+	public Array<T> sort(Func<T, T, Int32> compareFn) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
 	public IEnumerator<T> GetEnumerator() {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}

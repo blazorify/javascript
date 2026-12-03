@@ -100,4 +100,104 @@ public static class Globals {
 	public static Double Number(System.Object? value) {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}
+
+	/// <summary>
+	/// The page's address, as <c>location</c>.
+	/// </summary>
+	public static Location location {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
+	/// The viewport's width in CSS pixels, as <c>innerWidth</c>.
+	/// </summary>
+	public static Int32 innerWidth {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
+	/// The viewport's height in CSS pixels, as <c>innerHeight</c>.
+	/// </summary>
+	public static Int32 innerHeight {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
+	/// How far the page is scrolled from the left, as <c>scrollX</c>.
+	/// </summary>
+	public static Double scrollX {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
+	/// How far the page is scrolled from the top, as <c>scrollY</c>.
+	/// </summary>
+	public static Double scrollY {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
+	/// The tab's session history, as <c>history</c>.
+	/// </summary>
+	public static History history {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
+	/// The browser, as <c>navigator</c>.
+	/// </summary>
+	public static Navigator navigator {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
+	/// Text kept for the tab until it closes, as <c>sessionStorage</c>.
+	/// </summary>
+	public static Storage sessionStorage {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
+	/// Sends a request, as <c>fetch()</c>.
+	/// </summary>
+	public static Promise<Response> fetch(String input, RequestInit init) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// <paramref name="component"/> escaped for a URL, as <c>encodeURIComponent()</c>.
+	/// </summary>
+	public static String encodeURIComponent(String component) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// Calls <paramref name="handler"/> every <paramref name="timeout"/> milliseconds, as <c>setInterval()</c>.
+	/// </summary>
+	public static Int32 setInterval(Delegate handler, Int32 timeout) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// Stops calls set with <see cref="setInterval"/>, as <c>clearInterval()</c>.
+	/// </summary>
+	public static void clearInterval(Int32? id) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
 }

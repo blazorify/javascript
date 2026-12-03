@@ -18,4 +18,13 @@ public sealed class MouseEvent : Event {
 			throw new NotSupportedException(Globals.BrowserOnly);
 		}
 	}
+
+	/// <summary>
+	/// The vertical position in the viewport, as <c>event.clientY</c>.
+	/// </summary>
+	public Double clientY {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
 }

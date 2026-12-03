@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Webvisor's own PlayerTests.cs, compiled here unchanged, runs against the port. It reads Webvisor internals, which
+    Webvisor's own PlayerTests.cs and RecorderTests.cs, compiled here unchanged, run against the ports. It reads Webvisor internals, which
     Webvisor opens only to an assembly of this name.
   -->
   <PropertyGroup>
@@ -28,7 +28,9 @@
 
   <ItemGroup>
     <Compile Include="$(WebvisorRepository)/tests/Browser/PlayerTests.cs" Link="Suite/PlayerTests.cs" />
+    <Compile Include="$(WebvisorRepository)/tests/Browser/RecorderTests.cs" Link="Suite/RecorderTests.cs" />
     <Compile Include="../Browser/Webvisor/PlayerScript.cs" Link="PlayerScript.cs" />
+    <Compile Include="../Browser/Webvisor/RecorderScript.cs" Link="RecorderScript.cs" />
   </ItemGroup>
 
   <PropertyGroup Condition="'$(BlazorifyJavaScriptVersion)' != ''">
