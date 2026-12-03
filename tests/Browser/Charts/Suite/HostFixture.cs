@@ -12,6 +12,8 @@ namespace Blazorify.Charts.Tests.Browser;
 /// hands out browsers that serve <see cref="ChartsScript"/> in place of Charts' initializer.
 /// </summary>
 public sealed class HostFixture : IAsyncLifetime {
+	// Every test class gets its own fixture, and xUnit runs them at once; two builds into one folder collide.
+	private static readonly Lazy<Task<String>> built = new(Build);
 	private readonly Dictionary<String, IBrowser> browsers = [];
 	private Process? host;
 	private IPlaywright? playwright;
@@ -35,17 +37,7 @@ public sealed class HostFixture : IAsyncLifetime {
 			throw new InvalidOperationException($"Installing the Playwright browsers failed with exit code {exit}.");
 		}
 
-		// --artifacts-path keeps bin and obj out of Charts' tree.
-		var artifacts = Path.Combine(AppContext.BaseDirectory, "charts-host");
-		var build = Process.Start("dotnet", ["build", Path.Combine(ChartsRepository.Path, "tests", "Host"), "--artifacts-path", artifacts])!;
-
-		await build.WaitForExitAsync();
-
-		if (build.ExitCode != 0) {
-			throw new InvalidOperationException($"Building Charts' test host failed with exit code {build.ExitCode}.");
-		}
-
-		var path = Path.Combine(artifacts, "bin", "Blazorify.Charts.Tests.Host", "debug", "Blazorify.Charts.Tests.Host.dll");
+		var path = await built.Value;
 		var port = FreePort();
 
 		this.BaseUrl = $"http://127.0.0.1:{port}";
@@ -94,6 +86,27 @@ public sealed class HostFixture : IAsyncLifetime {
 			this.host.Kill(entireProcessTree: true);
 			await this.host.WaitForExitAsync();
 		}
+	}
+
+	/// <summary>
+	/// Builds Charts' test host once, with <c>--artifacts-path</c> so bin and obj stay out of Charts' tree.
+	/// </summary>
+	private static async Task<String> Build() {
+		var artifacts = Path.Combine(AppContext.BaseDirectory, "charts-host");
+		var build = Process.Start(new ProcessStartInfo("dotnet", ["build", Path.Combine(ChartsRepository.Path, "tests", "Host"), "--artifacts-path", artifacts]) {
+			RedirectStandardOutput = true,
+			RedirectStandardError = true,
+		})!;
+		var output = build.StandardOutput.ReadToEndAsync();
+		var error = build.StandardError.ReadToEndAsync();
+
+		await build.WaitForExitAsync();
+
+		if (build.ExitCode != 0) {
+			throw new InvalidOperationException($"Building Charts' test host failed with exit code {build.ExitCode}:\n{await output}{await error}");
+		}
+
+		return Path.Combine(artifacts, "bin", "Blazorify.Charts.Tests.Host", "debug", "Blazorify.Charts.Tests.Host.dll");
 	}
 
 	private static Int32 FreePort() {
