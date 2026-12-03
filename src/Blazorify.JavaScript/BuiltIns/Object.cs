@@ -13,4 +13,18 @@ public static class Object {
 	public static Array<dynamic> entries(System.Object? o) {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}
+
+	/// <summary>
+	/// The own enumerable property values, as <c>Object.values()</c>.
+	/// </summary>
+	public static Array<dynamic> values(System.Object? o) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// Copies the own enumerable properties of <paramref name="source"/> onto <paramref name="target"/>, as <c>Object.assign()</c>.
+	/// </summary>
+	public static System.Object assign(System.Object target, System.Object? source) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
 }

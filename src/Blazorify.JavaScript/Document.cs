@@ -57,4 +57,20 @@ public sealed class Document : Node {
 			throw new NotSupportedException(Globals.BrowserOnly);
 		}
 	}
+
+	/// <summary>
+	/// The <c>&lt;head&gt;</c> element, as <c>document.head</c>.
+	/// </summary>
+	public HTMLElement head {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
+	/// The first element matching a CSS selector, or <c>null</c>, as <c>document.querySelector()</c>.
+	/// </summary>
+	public Element? querySelector(String selectors) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
 }

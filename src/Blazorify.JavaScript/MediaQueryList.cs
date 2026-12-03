@@ -5,7 +5,7 @@ namespace Blazorify.JavaScript;
 /// <summary>
 /// The state of a media query, as the browser's <c>MediaQueryList</c>.
 /// </summary>
-public sealed class MediaQueryList {
+public sealed class MediaQueryList : EventTarget {
 
 	internal MediaQueryList() {
 	}

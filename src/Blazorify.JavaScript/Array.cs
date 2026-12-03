@@ -120,6 +120,13 @@ public sealed class Array<T> : IEnumerable<T> {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}
 
+	/// <summary>
+	/// Whether <paramref name="searchElement"/> is one of the items, as <c>array.includes()</c>.
+	/// </summary>
+	public Boolean includes(T searchElement) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
 	public IEnumerator<T> GetEnumerator() {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}

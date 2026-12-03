@@ -25,6 +25,7 @@
     <ChartsRepository Condition="'$(ChartsRepository)' == ''">$(MSBuildThisFileDirectory)../../../Charts</ChartsRepository>
     <WebvisorRepository Condition="'$(WebvisorRepository)' == ''">$(MSBuildThisFileDirectory)../../../Webvisor</WebvisorRepository>
     <MotionRepository Condition="'$(MotionRepository)' == ''">$(MSBuildThisFileDirectory)../../../Motion</MotionRepository>
+    <BootstrapRepository Condition="'$(BootstrapRepository)' == ''">$(MSBuildThisFileDirectory)../../../Bootstrap</BootstrapRepository>
   </PropertyGroup>
 
   <ItemGroup>
@@ -39,6 +40,10 @@
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
       <_Parameter1>MotionRepository</_Parameter1>
       <_Parameter2>$([System.IO.Path]::GetFullPath('$(MotionRepository)'))</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>BootstrapRepository</_Parameter1>
+      <_Parameter2>$([System.IO.Path]::GetFullPath('$(BootstrapRepository)'))</_Parameter2>
     </AssemblyAttribute>
   </ItemGroup>
 

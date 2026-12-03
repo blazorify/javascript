@@ -200,4 +200,13 @@ public static class Globals {
 	public static void clearInterval(Int32? id) {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}
+
+	/// <summary>
+	/// Text kept for the site across visits, as <c>localStorage</c>.
+	/// </summary>
+	public static Storage localStorage {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
 }
