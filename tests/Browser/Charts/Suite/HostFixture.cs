@@ -89,11 +89,13 @@ public sealed class HostFixture : IAsyncLifetime {
 	}
 
 	/// <summary>
-	/// Builds Charts' test host once, with <c>--artifacts-path</c> so bin and obj stay out of Charts' tree.
+	/// Builds Charts' test host once, with <c>--artifacts-path</c> so bin and obj stay out of Charts' tree. Release, as
+	/// Charts' own CI builds it: a Debug build from a newer SDK makes its pages ask for a hot reload script nothing
+	/// serves outside <c>dotnet watch</c>.
 	/// </summary>
 	private static async Task<String> Build() {
 		var artifacts = Path.Combine(AppContext.BaseDirectory, "charts-host");
-		var build = Process.Start(new ProcessStartInfo("dotnet", ["build", Path.Combine(ChartsRepository.Path, "tests", "Host"), "--artifacts-path", artifacts]) {
+		var build = Process.Start(new ProcessStartInfo("dotnet", ["build", Path.Combine(ChartsRepository.Path, "tests", "Host"), "--configuration", "Release", "--artifacts-path", artifacts]) {
 			RedirectStandardOutput = true,
 			RedirectStandardError = true,
 		})!;
@@ -106,7 +108,7 @@ public sealed class HostFixture : IAsyncLifetime {
 			throw new InvalidOperationException($"Building Charts' test host failed with exit code {build.ExitCode}:\n{await output}{await error}");
 		}
 
-		return Path.Combine(artifacts, "bin", "Blazorify.Charts.Tests.Host", "debug", "Blazorify.Charts.Tests.Host.dll");
+		return Path.Combine(artifacts, "bin", "Blazorify.Charts.Tests.Host", "release", "Blazorify.Charts.Tests.Host.dll");
 	}
 
 	private static Int32 FreePort() {
