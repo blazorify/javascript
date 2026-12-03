@@ -102,13 +102,19 @@ internal sealed class Translator {
 	private void Class(ClassDeclarationSyntax type, StringBuilder script) {
 		var constructor = type.Members.OfType<ConstructorDeclarationSyntax>().SingleOrDefault();
 		var initializers = new StringBuilder();
+		var fields = new StringBuilder();
 		var members = new StringBuilder();
 
 		foreach (var member in type.Members) {
 			switch (member) {
 				case FieldDeclarationSyntax field when !field.Modifiers.Any(SyntaxKind.StaticKeyword) && !field.Modifiers.Any(SyntaxKind.ConstKeyword):
 					foreach (var variable in field.Declaration.Variables) {
-						if (variable.Initializer is not null) {
+						// A private field must be declared in the class body to exist; JavaScript has no other way to make one.
+						if (this.model.GetDeclaredSymbol(variable) is { DeclaredAccessibility: Accessibility.Private } @private) {
+							var value = variable.Initializer is null ? String.Empty : $" = {this.Expression(variable.Initializer.Value, 1)}";
+
+							fields.Append($"\t{this.Name(@private)}{value};\n");
+						} else if (variable.Initializer is not null) {
 							initializers.Append($"\t\tthis.{variable.Identifier.ValueText} = {this.Expression(variable.Initializer.Value, 2)};\n");
 						}
 					}
@@ -117,13 +123,13 @@ internal sealed class Translator {
 				case ConstructorDeclarationSyntax { Body: not null, Initializer: null } when member == constructor:
 					break;
 				case PropertyDeclarationSyntax { AccessorList.Accessors: { Count: 1 } accessors } property when accessors[0] is { Body: not null } getter && getter.IsKind(SyntaxKind.GetAccessorDeclaration) && !property.Modifiers.Any(SyntaxKind.StaticKeyword):
-					members.Append($"\tget {property.Identifier.ValueText}() {{\n");
+					members.Append($"\tget {this.Name(this.model.GetDeclaredSymbol(property)!)}() {{\n");
 					this.Statement(getter.Body, 2, members);
 					members.Append("\t}\n");
 
 					break;
 				case MethodDeclarationSyntax { Body: not null } method when !method.Modifiers.Any(SyntaxKind.StaticKeyword):
-					members.Append($"\t{Async(method.Modifiers)}{method.Identifier.ValueText}({this.Parameters(method.ParameterList)}) {{\n");
+					members.Append($"\t{Async(method.Modifiers)}{this.Name(this.model.GetDeclaredSymbol(method)!)}({this.Parameters(method.ParameterList)}) {{\n");
 					this.Statement(method.Body, 2, members);
 					members.Append("\t}\n");
 
@@ -135,7 +141,7 @@ internal sealed class Translator {
 			}
 		}
 
-		script.Append($"class {type.Identifier.ValueText} {{\n");
+		script.Append($"class {type.Identifier.ValueText} {{\n").Append(fields);
 
 		if (constructor is not null || initializers.Length > 0) {
 			script.Append($"\tconstructor({(constructor is null ? String.Empty : this.Parameters(constructor.ParameterList))}) {{\n");
@@ -349,7 +355,7 @@ internal sealed class Translator {
 			case IdentifierNameSyntax when symbol is INamedTypeSymbol type && IsBrowser(type):
 				return type.Name;
 			case MemberAccessExpressionSyntax access when this.IsDynamic(access) || symbol is not null && (IsBrowser(symbol.ContainingType) || this.IsOwn(symbol)):
-				return $"{this.Expression(access.Expression, depth)}.{access.Name.Identifier.ValueText}";
+				return $"{this.Expression(access.Expression, depth)}.{(symbol is null ? access.Name.Identifier.ValueText : this.Name(symbol))}";
 			case ElementAccessExpressionSyntax { ArgumentList.Arguments: { Count: 1 } indexes } access when this.IsDynamic(access) || IsBrowser(this.model.GetTypeInfo(access.Expression).Type as INamedTypeSymbol):
 				return $"{this.Expression(access.Expression, depth)}[{this.Expression(indexes[0].Expression, depth)}]";
 			case InvocationExpressionSyntax invocation when invocation.Expression is IdentifierNameSyntax or MemberAccessExpressionSyntax or MemberBindingExpressionSyntax && (this.IsDynamic(invocation) || this.IsDynamic(invocation.Expression) || symbol is IMethodSymbol method && (IsBrowser(method.ContainingType) || this.IsOwn(method))):
@@ -360,7 +366,7 @@ internal sealed class Translator {
 			case ConditionalAccessExpressionSyntax conditional:
 				return $"{this.Expression(conditional.Expression, depth)}?{this.Expression(conditional.WhenNotNull, depth)}";
 			case MemberBindingExpressionSyntax binding when symbol is not null && (IsBrowser(symbol.ContainingType) || this.IsOwn(symbol)):
-				return $".{binding.Name.Identifier.ValueText}";
+				return $".{this.Name(symbol)}";
 			case BaseObjectCreationExpressionSyntax creation when this.model.GetTypeInfo(creation).Type is INamedTypeSymbol created && (IsBrowser(created) || this.IsOwn(created)):
 				if (IsDictionary(created) && creation.ArgumentList is not { Arguments.Count: > 0 } && creation.Initializer is not null) {
 					var properties = creation.Initializer.Expressions.Select(property => {
@@ -547,6 +553,15 @@ internal sealed class Translator {
 		}
 
 		return false;
+	}
+
+	/// <summary>
+	/// A private member of a nested class is private in JavaScript too, where the name itself says so: <c>#name</c>.
+	/// </summary>
+	private String Name(ISymbol symbol) {
+		var nested = symbol.ContainingType is not null && !symbol.ContainingType.Equals(this.module, SymbolEqualityComparer.Default) && this.IsOwn(symbol);
+
+		return nested && !symbol.IsStatic && symbol.DeclaredAccessibility == Accessibility.Private ? $"#{symbol.Name}" : symbol.Name;
 	}
 
 	/// <summary>
