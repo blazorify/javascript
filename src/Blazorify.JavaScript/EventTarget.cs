@@ -37,4 +37,11 @@ public class EventTarget {
 	public void removeEventListener(String type, Delegate listener, EventListenerOptions options) {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}
+
+	/// <summary>
+	/// Sends <paramref name="event"/> to the target's listeners, as <c>target.dispatchEvent()</c>.
+	/// </summary>
+	public Boolean dispatchEvent(Event @event) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
 }

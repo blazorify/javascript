@@ -73,4 +73,13 @@ public sealed class Document : Node {
 	public Element? querySelector(String selectors) {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}
+
+	/// <summary>
+	/// The element that has the focus, or <c>null</c>, as <c>document.activeElement</c>.
+	/// </summary>
+	public Element? activeElement {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
 }

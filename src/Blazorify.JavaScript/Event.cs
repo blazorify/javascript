@@ -18,4 +18,11 @@ public class Event {
 			throw new NotSupportedException(Globals.BrowserOnly);
 		}
 	}
+
+	/// <summary>
+	/// Stops the event going on to the target's ancestors, as <c>event.stopPropagation()</c>.
+	/// </summary>
+	public void stopPropagation() {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
 }

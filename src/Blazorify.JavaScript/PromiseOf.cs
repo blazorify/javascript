@@ -17,4 +17,18 @@ public sealed class Promise<T> {
 	public TaskAwaiter<T> GetAwaiter() {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}
+
+	/// <summary>
+	/// A promise of what <paramref name="onFulfilled"/> returns for the value, as <c>promise.then()</c>.
+	/// </summary>
+	public Promise<U> then<U>(Func<T, U> onFulfilled) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// A promise of the value of the promise <paramref name="onFulfilled"/> returns, as <c>promise.then()</c>.
+	/// </summary>
+	public Promise<U> then<U>(Func<T, Promise<U>> onFulfilled) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
 }

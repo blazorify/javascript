@@ -107,6 +107,14 @@ internal sealed class Translator {
 
 		foreach (var member in type.Members) {
 			switch (member) {
+				case FieldDeclarationSyntax field when field.Modifiers.Any(SyntaxKind.StaticKeyword) && !field.Modifiers.Any(SyntaxKind.ConstKeyword):
+					foreach (var variable in field.Declaration.Variables) {
+						var value = variable.Initializer is null ? String.Empty : $" = {this.Expression(variable.Initializer.Value, 1)}";
+
+						fields.Append($"\tstatic {this.Name(this.model.GetDeclaredSymbol(variable)!)}{value};\n");
+					}
+
+					break;
 				case FieldDeclarationSyntax field when !field.Modifiers.Any(SyntaxKind.StaticKeyword) && !field.Modifiers.Any(SyntaxKind.ConstKeyword):
 					foreach (var variable in field.Declaration.Variables) {
 						// A private field must be declared in the class body to exist; JavaScript has no other way to make one.
@@ -352,7 +360,7 @@ internal sealed class Translator {
 			case IdentifierNameSyntax or MemberAccessExpressionSyntax when symbol is IPropertySymbol or IMethodSymbol && symbol.IsStatic && IsGlobal(symbol.ContainingType):
 				// A member of Globals is a global in JavaScript, written bare whether or not C# qualified it.
 				return symbol.Name;
-			case IdentifierNameSyntax when symbol is INamedTypeSymbol type && IsBrowser(type):
+			case IdentifierNameSyntax when symbol is INamedTypeSymbol type && (IsBrowser(type) || this.IsOwn(type)):
 				return type.Name;
 			case MemberAccessExpressionSyntax access when this.IsDynamic(access) || symbol is not null && (IsBrowser(symbol.ContainingType) || this.IsOwn(symbol)):
 				return $"{this.Expression(access.Expression, depth)}.{(symbol is null ? access.Name.Identifier.ValueText : this.Name(symbol))}";
@@ -367,6 +375,8 @@ internal sealed class Translator {
 				return $"{this.Expression(conditional.Expression, depth)}?{this.Expression(conditional.WhenNotNull, depth)}";
 			case MemberBindingExpressionSyntax binding when symbol is not null && (IsBrowser(symbol.ContainingType) || this.IsOwn(symbol)):
 				return $".{this.Name(symbol)}";
+			case MemberBindingExpressionSyntax binding when this.IsDynamic(binding):
+				return $".{binding.Name.Identifier.ValueText}";
 			case BaseObjectCreationExpressionSyntax creation when this.model.GetTypeInfo(creation).Type is INamedTypeSymbol created && (IsBrowser(created) || this.IsOwn(created)):
 				if (IsDictionary(created) && creation.ArgumentList is not { Arguments.Count: > 0 } && creation.Initializer is not null) {
 					var properties = creation.Initializer.Expressions.Select(property => {

@@ -209,4 +209,29 @@ public static class Globals {
 			throw new NotSupportedException(Globals.BrowserOnly);
 		}
 	}
+
+	/// <summary>
+	/// The running module's meta-property, written <c>import.meta</c> as in JavaScript; only a module has one.
+	/// </summary>
+	public static Import import {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
+	/// The number larger than every other, as <c>Infinity</c>.
+	/// </summary>
+	public static Double Infinity {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
+	/// Requests <paramref name="input"/>, as <c>fetch()</c>.
+	/// </summary>
+	public static Promise<Response> fetch(URL input) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
 }
