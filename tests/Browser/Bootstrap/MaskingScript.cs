@@ -516,6 +516,12 @@ public static partial class MaskingScript {
 				}
 			}
 
+			// The national prefix typed into an empty field is the mask's, as the server reads it. Kept as an entered
+			// digit, the field showed "0" while the server sent back "", and fast typing landed on the wrong text.
+			if (before == "" && after == "" && !left.startsWith("+")) {
+				left = this.read(left);
+			}
+
 			return new { entry = left + after, caret = left.length };
 		}
 
@@ -591,6 +597,8 @@ public static partial class MaskingScript {
 		var previous = element.value;
 		var focused = false;
 		var composing = false;
+		var valueAtFocus = element.value;
+		var changeFired = false;
 		var controller = new AbortController();
 
 		void listen(String name, Delegate listener) {
@@ -639,6 +647,20 @@ public static partial class MaskingScript {
 
 		listen("focus", () => {
 			focused = true;
+			valueAtFocus = element.value;
+			changeFired = false;
+		});
+
+		listen("change", () => {
+			changeFired = true;
+		});
+
+		// WebKit takes the value a script last wrote as the one the visitor left, so a field whose last key was
+		// rewritten ("5" shown as "$5") never fires change. The server completes the number on change.
+		listen("blur", () => {
+			if (!changeFired && element.value != valueAtFocus) {
+				element.dispatchEvent(new Event("change", new EventInit { bubbles = true }));
+			}
 		});
 
 		// A zero has no room left to type into, so the first click offers to replace it.

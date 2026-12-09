@@ -157,8 +157,8 @@ public sealed class MaskingScriptTests : IClassFixture<BrowserFixture> {
 	/// <summary>
 	/// Typing, deleting either way, moving the caret, selecting all and pasting into amounts, patterns and phones
 	/// leaves the field with the same text and caret after every key; so does an update to another culture, and once
-	/// disposed the field is left alone. A composed letter is held back until it is finished, and a click into a
-	/// zero selects it.
+	/// disposed the field is left alone. A composed letter is held back until it is finished, a click into a zero
+	/// selects it, and leaving a field reports a change once when its value changed, which WebKit does not on its own.
 	/// </summary>
 	[Theory]
 	[InlineData("chromium")]
@@ -219,6 +219,20 @@ public sealed class MaskingScriptTests : IClassFixture<BrowserFixture> {
 		await page.Locator("body").ClickAsync(new LocatorClickOptions { Position = new Position { X = 1, Y = 1 } });
 		await page.Locator("#zero").ClickAsync();
 		steps.Add($"zero clicked: {await page.EvaluateAsync<String>(Shown, "zero")}");
+
+		// Leaving a field reports one change when its value changed, whether the browser fires it or not.
+		await page.EvaluateAsync(Attach, new Object[] { "left", masks["us"] });
+		await page.EvaluateAsync("() => { window.changes = 0; document.addEventListener('change', () => changes++); }");
+		await page.Locator("#left").ClickAsync();
+		await page.Keyboard.TypeAsync("5");
+		await page.Keyboard.PressAsync("Tab");
+		steps.Add($"left after typing: {await page.EvaluateAsync<Int32>("() => changes")}");
+		await page.Locator("#left").FocusAsync();
+		await page.EvaluateAsync("() => { document.getElementById('left').value = '$7'; document.getElementById('left').blur(); }");
+		steps.Add($"left after a script wrote it: {await page.EvaluateAsync<Int32>("() => changes")}");
+		await page.Locator("#left").FocusAsync();
+		await page.EvaluateAsync("() => document.getElementById('left').blur()");
+		steps.Add($"left unchanged: {await page.EvaluateAsync<Int32>("() => changes")}");
 
 		return String.Join('\n', steps);
 	}
