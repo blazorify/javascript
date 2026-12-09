@@ -17,6 +17,9 @@ public static partial class MotionScript {
 	private static readonly MediaQueryList reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 	private static readonly WeakMap<Element, Array<Animation>> waiting = new();
 	private static readonly WeakMap<Element, Array<Animation>> entrances = new();
+	// Elements that arrived as server markup, the only ones a page swaps for an interactive copy. Without it an element
+	// the page re-creates, as a new @key does, looks the same as a swap and would never play again.
+	private static readonly WeakMap<Element, Boolean> prerendered = new();
 
 	private static readonly IntersectionObserver viewObserver = new(entries => {
 		foreach (var entry in entries) {
@@ -418,6 +421,7 @@ public static partial class MotionScript {
 		}
 
 		started = true;
+		mark();
 		scan(document.documentElement, true);
 
 		new MutationObserver(mutations => {
@@ -426,7 +430,7 @@ public static partial class MotionScript {
 			foreach (var mutation in mutations) {
 				foreach (var node in mutation.removedNodes) {
 					foreach (var element in within(node)) {
-						if (element.dataset.bmState) {
+						if (element.dataset.bmState && prerendered.has(element)) {
 							gone.push(new { signature = signature(element), standing = standing(element) });
 						}
 					}
@@ -529,8 +533,19 @@ public static partial class MotionScript {
 		((dynamic)globalThis).blazorifyMotion = new { play = (Delegate)play, replay = (Delegate)replay, exit = (Delegate)exit, settle = (Delegate)settle };
 	}
 
+	// Marks the server markup now on the page. Enhanced navigation calls it as soon as it has put a page's markup in,
+	// before the script has seen any of it, so nothing already marked as seen is taken for server markup.
+	private static void mark() {
+		foreach (var element in within(document.documentElement)) {
+			if (!element.dataset.bmState) {
+				prerendered.set(element, true);
+			}
+		}
+	}
+
 	// Blazor Web App (blazor.web.js)
-	public static void afterWebStarted() {
+	public static void afterWebStarted(dynamic blazor) {
+		blazor.addEventListener("enhancedload", (Action)mark);
 		start();
 	}
 
