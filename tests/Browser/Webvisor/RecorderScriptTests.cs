@@ -79,6 +79,9 @@ public sealed class RecorderScriptTests : IClassFixture<BrowserFixture> {
 
 			const added = document.createElement('section');
 			added.innerHTML = '<b id="bold">new</b><img src="pic.png"><a href="javascript:void 0">x</a>';
+			// Both recorders capture the image's failed load as an error; awaiting it keeps that entry from landing
+			// before or after the scroll depending on how busy the machine is.
+			const failed = new Promise(resolve => added.querySelector('img').addEventListener('error', resolve));
 			document.body.insertBefore(added, document.getElementById('list'));
 			document.getElementById('title').setAttribute('class', 'big');
 			document.getElementById('title').setAttribute('onmouseover', 'void 0');
@@ -87,6 +90,7 @@ public sealed class RecorderScriptTests : IClassFixture<BrowserFixture> {
 			document.getElementById('anchor').remove();
 			document.body.append(document.getElementById('title'));
 			document.getElementById('note').firstChild.textContent = 'changed note';
+			await failed;
 			await frames();
 
 			document.getElementById('list').scrollTop = 50;
