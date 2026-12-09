@@ -19,7 +19,7 @@ public static partial class MotionScript {
 	private static readonly WeakMap<Element, Array<Animation>> entrances = new();
 	// Elements that arrived as server markup, the only ones a page swaps for an interactive copy. Without it an element
 	// the page re-creates, as a new @key does, looks the same as a swap and would never play again.
-	private static readonly WeakMap<Element, Boolean> prerendered = new();
+	private static readonly WeakSet<Element> prerendered = new();
 
 	private static readonly IntersectionObserver viewObserver = new(entries => {
 		foreach (var entry in entries) {
@@ -536,9 +536,9 @@ public static partial class MotionScript {
 	// Marks the server markup now on the page. Enhanced navigation calls it as soon as it has put a page's markup in,
 	// before the script has seen any of it, so nothing already marked as seen is taken for server markup.
 	private static void mark() {
-		foreach (var element in within(document.documentElement)) {
+		foreach (var element in document.querySelectorAll(selector)) {
 			if (!element.dataset.bmState) {
-				prerendered.set(element, true);
+				prerendered.add(element);
 			}
 		}
 	}
