@@ -78,7 +78,9 @@ public sealed class MotionScriptTests : IClassFixture<BrowserFixture> {
 			console.error = (...data) => logged.push(String(data[0]));
 			const module = await import(URL.createObjectURL(new Blob([script], { type: 'text/javascript' })));
 
-			module.afterWebStarted();
+			// Blazor as far as the script uses it: enhanced navigation reports that it has put a page's markup in.
+			let enhancedLoad = () => {};
+			module.afterWebStarted({ addEventListener: (type, listener) => type === 'enhancedload' && (enhancedLoad = listener) });
 			module.afterStarted();
 			await frames();
 			await settled();
@@ -113,6 +115,7 @@ public sealed class MotionScriptTests : IClassFixture<BrowserFixture> {
 			prerendered.dataset.bmOn = 'load';
 			prerendered.dataset.bmEnter = document.getElementById('load').dataset.bmEnter;
 			document.body.append(prerendered);
+			enhancedLoad();
 			await null;
 			const copy = prerendered.cloneNode(true);
 			delete copy.dataset.bmState;
@@ -121,6 +124,22 @@ public sealed class MotionScriptTests : IClassFixture<BrowserFixture> {
 			await frames();
 			await settled();
 			steps.resumed = { state: copy.dataset.bmState ?? null, animations: describe(copy) };
+
+			// Re-created by the page, as a new @key does, once its entrance is over: it was never server markup, so it
+			// plays again rather than being taken for a swapped copy of a finished one.
+			const original = document.createElement('div');
+			original.dataset.bmOn = 'load';
+			original.dataset.bmEnter = document.getElementById('load').dataset.bmEnter;
+			document.body.append(original);
+			await frames();
+			original.getAnimations().forEach(a => a.finish());
+			const recreated = original.cloneNode(true);
+			delete recreated.dataset.bmState;
+			recreated.id = 'recreated';
+			original.replaceWith(recreated);
+			await frames();
+			await settled();
+			steps.recreated = { state: recreated.dataset.bmState ?? null, animations: describe(recreated) };
 
 			const below = document.getElementById('below');
 			const waitingCopy = below.cloneNode(true);
@@ -168,7 +187,7 @@ public sealed class MotionScriptTests : IClassFixture<BrowserFixture> {
 	/// <summary>
 	/// Entrances on load, staggered and in a timeline, the one on screen at load left alone, the ones below waiting
 	/// until scrolled to, a scroll entrance, hover and press played forward and back, an element added later, a
-	/// prerendered element swapped for its interactive copy, a description that is not JSON, and C#'s play, exit, settle and replay: the port does all
+	/// prerendered element swapped for its interactive copy, one the page re-creates, a description that is not JSON, and C#'s play, exit, settle and replay: the port does all
 	/// of it as Motion's own script does. Under reduced motion movement is dropped from both.
 	/// </summary>
 	[Theory]
