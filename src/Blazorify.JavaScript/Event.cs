@@ -11,6 +11,13 @@ public class Event {
 	}
 
 	/// <summary>
+	/// An event of <paramref name="type"/>, to send with <see cref="EventTarget.dispatchEvent"/>, as <c>new Event()</c>.
+	/// </summary>
+	public Event(String type, EventInit eventInitDict) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
 	/// What the event was sent to, as <c>event.target</c>.
 	/// </summary>
 	public EventTarget? target {

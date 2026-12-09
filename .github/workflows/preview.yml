@@ -99,9 +99,8 @@ jobs:
         env:
           BLAZORIFY_ENGINE: firefox
 
-      # Leaving a field does not complete its decimals in WebKit with Bootstrap's own script either.
       - name: Bootstrap suite (WebKit)
-        run: dotnet test tests/Bootstrap --configuration Release /p:BlazorifyJavaScriptVersion=${{ steps.version.outputs.version }} /p:BootstrapRepository=${{ github.workspace }}/.ports/bootstrap --filter "FullyQualifiedName!~Leaving_CompletesTheNumber"
+        run: dotnet test tests/Bootstrap --configuration Release /p:BlazorifyJavaScriptVersion=${{ steps.version.outputs.version }} /p:BootstrapRepository=${{ github.workspace }}/.ports/bootstrap
         env:
           BLAZORIFY_ENGINE: webkit
 
