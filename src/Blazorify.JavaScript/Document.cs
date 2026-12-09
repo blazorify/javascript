@@ -75,6 +75,13 @@ public sealed class Document : Node {
 	}
 
 	/// <summary>
+	/// Every element matching a CSS selector, in document order, as <c>document.querySelectorAll()</c>.
+	/// </summary>
+	public NodeList<Element> querySelectorAll(String selectors) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
 	/// The element that has the focus, or <c>null</c>, as <c>document.activeElement</c>.
 	/// </summary>
 	public Element? activeElement {
