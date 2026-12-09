@@ -28,6 +28,15 @@ public sealed class Array<T> : IEnumerable<T> {
 	}
 
 	/// <summary>
+	/// The item at a numeric <paramref name="index"/>, as <c>array[index]</c>.
+	/// </summary>
+	public T this[Double index] {
+		get {
+			throw new NotSupportedException(Globals.BrowserOnly);
+		}
+	}
+
+	/// <summary>
 	/// The number of items, as <c>array.length</c>.
 	/// </summary>
 	public Int32 length {
@@ -124,6 +133,55 @@ public sealed class Array<T> : IEnumerable<T> {
 	/// Whether <paramref name="searchElement"/> is one of the items, as <c>array.includes()</c>.
 	/// </summary>
 	public Boolean includes(T searchElement) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// An array of <paramref name="arrayLength"/> empty slots, as <c>new Array()</c>.
+	/// </summary>
+	public Array(Int32 arrayLength) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// Sets every item to <paramref name="value"/> and returns the array, as <c>array.fill()</c>.
+	/// </summary>
+	public Array<T> fill(T value) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// The items from <paramref name="start"/>, as <c>array.slice()</c>.
+	/// </summary>
+	public Array<T> slice(Double start) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// The items from <paramref name="start"/> up to <paramref name="end"/>, as <c>array.slice()</c>.
+	/// </summary>
+	public Array<T> slice(Double start, Double end) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// The index of <paramref name="searchElement"/>, or -1, as <c>array.indexOf()</c>.
+	/// </summary>
+	public Int32 indexOf(T searchElement) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// The item at <paramref name="index"/>, counting back from the end when negative, as <c>array.at()</c>.
+	/// </summary>
+	public T at(Int32 index) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// Each item and its index passed through <paramref name="callback"/>, the arrays it returns joined, as <c>array.flatMap()</c>.
+	/// </summary>
+	public Array<U> flatMap<U>(Func<T, Int32, Array<U>> callback) {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}
 

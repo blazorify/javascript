@@ -34,4 +34,18 @@ public static class Math {
 	public static Double max(params Double[] values) {
 		throw new NotSupportedException(Globals.BrowserOnly);
 	}
+
+	/// <summary>
+	/// The smallest of whole numbers, which is whole, as <c>Math.min()</c>.
+	/// </summary>
+	public static Int32 min(params Int32[] values) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
+
+	/// <summary>
+	/// The largest of whole numbers, which is whole, as <c>Math.max()</c>.
+	/// </summary>
+	public static Int32 max(params Int32[] values) {
+		throw new NotSupportedException(Globals.BrowserOnly);
+	}
 }

@@ -18,4 +18,9 @@ public sealed class AddEventListenerOptions : EventListenerOptions {
 	/// Whether the listener promises never to call <c>preventDefault</c>, so scrolling need not wait for it, as <c>passive</c>.
 	/// </summary>
 	public Boolean passive { get; set; }
+
+	/// <summary>
+	/// Removes the listener when the signal aborts, as <c>signal</c>.
+	/// </summary>
+	public AbortSignal? signal { get; set; }
 }

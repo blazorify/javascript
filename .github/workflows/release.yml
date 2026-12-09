@@ -86,6 +86,23 @@ jobs:
       - name: Webvisor suite
         run: dotnet test tests/Webvisor --configuration Release /p:BlazorifyJavaScriptVersion=${{ steps.version.outputs.version }} /p:WebvisorRepository=${{ github.workspace }}/.ports/webvisor
 
+      # Bootstrap's own masking tests, run against the port. They take no engine, so each run picks one.
+      - name: Bootstrap suite (Chromium)
+        run: dotnet test tests/Bootstrap --configuration Release /p:BlazorifyJavaScriptVersion=${{ steps.version.outputs.version }} /p:BootstrapRepository=${{ github.workspace }}/.ports/bootstrap
+        env:
+          BLAZORIFY_ENGINE: chromium
+
+      - name: Bootstrap suite (Firefox)
+        run: dotnet test tests/Bootstrap --configuration Release /p:BlazorifyJavaScriptVersion=${{ steps.version.outputs.version }} /p:BootstrapRepository=${{ github.workspace }}/.ports/bootstrap
+        env:
+          BLAZORIFY_ENGINE: firefox
+
+      # Leaving a field does not complete its decimals in WebKit with Bootstrap's own script either.
+      - name: Bootstrap suite (WebKit)
+        run: dotnet test tests/Bootstrap --configuration Release /p:BlazorifyJavaScriptVersion=${{ steps.version.outputs.version }} /p:BootstrapRepository=${{ github.workspace }}/.ports/bootstrap --filter "FullyQualifiedName!~Leaving_CompletesTheNumber"
+        env:
+          BLAZORIFY_ENGINE: webkit
+
       - name: Upload package
         uses: actions/upload-artifact@v4
         with:
