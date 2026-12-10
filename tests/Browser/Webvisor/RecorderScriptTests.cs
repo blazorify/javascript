@@ -12,9 +12,16 @@ public sealed class RecorderScriptTests : IClassFixture<BrowserFixture> {
 	private const String Address = "https://blazorify.test/recorder";
 
 	// The clock is held still so both scripts stamp the same times, and the server is answered in the page: the
-	// session is created, every batch is unzipped and kept, and the beacon sent on stop is kept as it is.
+	// session is created, every batch is unzipped and kept, and the beacon sent on stop is kept as it is. A busy
+	// browser sometimes moves the mouse on its own; with the clock held still that move would throttle away the
+	// scenario's, in one run only, so only the scenario's moves reach the recorders.
 	private const String Server = """
 		Date.now = () => 1000;
+		window.addEventListener('mousemove', event => {
+			if (event.isTrusted) {
+				event.stopImmediatePropagation();
+			}
+		}, true);
 		window.sent = [];
 		window.fetch = async (url, init) => {
 			if (url.endsWith('/sessions')) {
